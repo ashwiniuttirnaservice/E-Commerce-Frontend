@@ -1,12 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { api } from '../../lib/api';
 import { badgeClass } from '../../lib/status';
+import { openAtomCheckout } from '../../lib/atomCheckout';
 
 const STEPS = ['pending', 'confirmed', 'processing', 'packed', 'shipped', 'delivered'];
 const TERMINAL = ['cancelled', 'return_requested', 'returned'];
+
+const PAYMENT_BANNERS = {
+  success: { className: 'badge-green', text: 'Payment successful! Your order is confirmed.' },
+  failed: { className: 'badge-red', text: 'Payment failed. You can retry payment below.' },
+  error: { className: 'badge-red', text: 'Something went wrong verifying your payment. Please contact support if money was deducted.' },
+};
 
 function OrderProgress({ status }) {
   if (TERMINAL.includes(status)) return null;
@@ -33,8 +41,19 @@ function OrderProgress({ status }) {
 }
 
 export default function MyOrdersPage() {
+  return (
+    <Suspense fallback={<p className="text-slate-500">Loading...</p>}>
+      <MyOrdersPageInner />
+    </Suspense>
+  );
+}
+
+function MyOrdersPageInner() {
+  const searchParams = useSearchParams();
+  const paymentResult = searchParams.get('payment');
   const [orders, setOrders] = useState(null);
   const [error, setError] = useState('');
+  const [retrying, setRetrying] = useState(null);
 
   function load() {
     api.get('/orders/my').then(setOrders).catch((err) => setError(err.message));
@@ -51,9 +70,26 @@ export default function MyOrdersPage() {
     }
   }
 
+  async function retryPayment(orderId) {
+    setRetrying(orderId);
+    setError('');
+    try {
+      const intent = await api.post(`/payments/online/${orderId}/initiate`, {});
+      await openAtomCheckout(intent);
+    } catch (err) {
+      setError(err.message);
+      setRetrying(null);
+    }
+  }
+
+  const banner = PAYMENT_BANNERS[paymentResult];
+
   return (
     <div>
       <h1>My orders</h1>
+      {banner && (
+        <p className={`badge ${banner.className} mt-4 block w-fit px-4 py-2 text-sm`}>{banner.text}</p>
+      )}
       {error && <p className="error-text mt-4">{error}</p>}
 
       {orders === null ? (
@@ -102,9 +138,16 @@ export default function MyOrdersPage() {
                 ))}
               </ul>
 
-              {['pending', 'confirmed'].includes(o.orderStatus) && (
-                <button className="btn secondary mt-4" onClick={() => cancel(o._id)}>Cancel order</button>
-              )}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {o.paymentMethod === 'online' && o.paymentStatus !== 'paid' && (
+                  <button className="btn" onClick={() => retryPayment(o._id)} disabled={retrying === o._id}>
+                    {retrying === o._id ? 'Opening payment…' : 'Pay now'}
+                  </button>
+                )}
+                {['pending', 'confirmed'].includes(o.orderStatus) && (
+                  <button className="btn secondary" onClick={() => cancel(o._id)}>Cancel order</button>
+                )}
+              </div>
             </div>
           ))}
         </div>

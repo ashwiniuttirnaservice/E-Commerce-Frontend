@@ -31,9 +31,11 @@ export default function AdminReviewsPage() {
               <td className="font-medium">★ {r.rating} / 5</td>
               <td className="max-w-xs truncate text-slate-600">{r.comment}</td>
               <td><span className={badgeClass(r.moderationStatus)}>{r.moderationStatus}</span></td>
-              <td className="whitespace-nowrap">
-                <button className="btn secondary mr-2" onClick={() => moderate(r._id, 'approved')}>Approve</button>
-                <button className="btn secondary" onClick={() => moderate(r._id, 'rejected')}>Reject</button>
+              <td>
+                <div className="flex flex-wrap gap-2">
+                  <button className="btn secondary" onClick={() => moderate(r._id, 'approved')}>Approve</button>
+                  <button className="btn secondary" onClick={() => moderate(r._id, 'rejected')}>Reject</button>
+                </div>
               </td>
             </tr>
           ))}

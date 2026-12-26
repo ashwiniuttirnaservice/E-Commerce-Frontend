@@ -60,9 +60,11 @@ export default function AdminCategoriesPage() {
               <td className="font-medium">{c.name}</td>
               <td className="text-slate-500">{c.slug}</td>
               <td><span className={badgeClass(c.status)}>{c.status}</span></td>
-              <td className="whitespace-nowrap">
-                <button className="btn secondary mr-2" onClick={() => toggleStatus(c)}>Toggle</button>
-                <button className="btn secondary" onClick={() => remove(c._id)}>Delete</button>
+              <td>
+                <div className="flex flex-wrap gap-2">
+                  <button className="btn secondary" onClick={() => toggleStatus(c)}>Toggle</button>
+                  <button className="btn secondary" onClick={() => remove(c._id)}>Delete</button>
+                </div>
               </td>
             </tr>
           ))}

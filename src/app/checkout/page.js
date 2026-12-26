@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../../lib/api';
+import { openAtomCheckout } from '../../lib/atomCheckout';
 
 const emptyAddress = {
   recipientName: '',
@@ -21,6 +22,7 @@ export default function CheckoutPage() {
   const [newAddress, setNewAddress] = useState(emptyAddress);
   const [couponCode, setCouponCode] = useState('');
   const [discount, setDiscount] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState('cod');
   const [error, setError] = useState('');
   const [placing, setPlacing] = useState(false);
 
@@ -58,11 +60,20 @@ export default function CheckoutPage() {
     setPlacing(true);
     setError('');
     try {
-      const order = await api.post('/orders', { addressId, paymentMethod: 'cod', couponCode });
-      router.push(`/my-orders?placed=${order._id}`);
+      const order = await api.post('/orders', { addressId, paymentMethod, couponCode });
+
+      if (paymentMethod === 'cod') {
+        router.push(`/my-orders?placed=${order._id}`);
+        return;
+      }
+
+      // Online: get an ATOM token for this order, then hand off to the hosted checkout widget.
+      const intent = await api.post(`/payments/online/${order._id}/initiate`, {});
+      await openAtomCheckout(intent);
+      // ATOM's widget takes over the page from here; on completion it posts
+      // back to our backend, which redirects the browser to /my-orders.
     } catch (err) {
       setError(err.message);
-    } finally {
       setPlacing(false);
     }
   }
@@ -76,7 +87,7 @@ export default function CheckoutPage() {
       <div>
         <h1>Checkout</h1>
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <h3>Delivery address</h3>
           <div className="mt-3 flex flex-col gap-2">
             {addresses.map((a) => (
@@ -118,21 +129,38 @@ export default function CheckoutPage() {
           </details>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <h3>Payment method</h3>
-          <p className="mt-2 text-sm text-slate-500">Cash on Delivery (online payments coming soon)</p>
+          <div className="mt-3 flex flex-col gap-2">
+            <label
+              className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition ${
+                paymentMethod === 'cod' ? 'border-brand-500 bg-brand-50' : 'border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <input type="radio" name="paymentMethod" checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} />
+              Cash on Delivery
+            </label>
+            <label
+              className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition ${
+                paymentMethod === 'online' ? 'border-brand-500 bg-brand-50' : 'border-slate-200 hover:bg-slate-50'
+              }`}
+            >
+              <input type="radio" name="paymentMethod" checked={paymentMethod === 'online'} onChange={() => setPaymentMethod('online')} />
+              Pay online (cards / UPI / netbanking)
+            </label>
+          </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <h3>Coupon</h3>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <input className="input flex-1" value={couponCode} onChange={(e) => setCouponCode(e.target.value)} placeholder="Coupon code" />
             <button className="btn secondary" onClick={applyCoupon} type="button">Apply</button>
           </div>
         </div>
       </div>
 
-      <div className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="h-fit rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <h3>Order summary</h3>
         <div className="mt-4 space-y-2 text-sm text-slate-600">
           <p className="flex justify-between"><span>Subtotal</span><span>₹{cart.subtotal}</span></p>
@@ -144,7 +172,7 @@ export default function CheckoutPage() {
         </h2>
         {error && <p className="error-text mt-4">{error}</p>}
         <button className="btn mt-4 w-full" onClick={placeOrder} disabled={!addressId || placing}>
-          {placing ? 'Placing order...' : 'Place order'}
+          {placing ? 'Please wait…' : paymentMethod === 'online' ? 'Pay now' : 'Place order'}
         </button>
       </div>
     </div>
