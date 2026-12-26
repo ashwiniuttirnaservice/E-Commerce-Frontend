@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { PackageSearch, Search, SlidersHorizontal } from 'lucide-react';
 import { api } from '../../lib/api';
 
 export default function ProductsPage() {
@@ -141,19 +142,7 @@ function ProductsPageInner() {
                         }
                     />
                     <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                        <svg
-                            width="15"
-                            height="15"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <circle cx="11" cy="11" r="7" />
-                            <path d="M21 21l-4.3-4.3" />
-                        </svg>
+                        <Search size={15} />
                     </span>
                 </div>
                 <input
@@ -174,7 +163,8 @@ function ProductsPageInner() {
                         setFilters({ ...filters, maxPrice: e.target.value })
                     }
                 />
-                <button className="btn" type="submit">
+                <button className="btn flex items-center gap-1.5" type="submit">
+                    <SlidersHorizontal size={16} />
                     Filter
                 </button>
             </form>
@@ -195,19 +185,7 @@ function ProductsPageInner() {
                 </div>
             ) : items.length === 0 ? (
                 <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                    <svg
-                        width="40"
-                        height="40"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="M21 21l-4.3-4.3" />
-                    </svg>
+                    <PackageSearch size={40} strokeWidth={1.5} />
                     <p>No products found. Try adjusting your filters.</p>
                 </div>
             ) : (

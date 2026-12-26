@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Banknote, CheckCircle, MapPin, Plus, Tag } from 'lucide-react';
 import { api } from '../../lib/api';
 
 const emptyAddress = {
@@ -88,7 +89,10 @@ export default function CheckoutPage() {
                 <h1>Checkout</h1>
 
                 <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h3>Delivery address</h3>
+                    <h3 className="flex items-center gap-1.5">
+                        <MapPin size={18} />
+                        Delivery address
+                    </h3>
                     <div className="mt-3 flex flex-col gap-2">
                         {addresses.map((a) => (
                             <label
@@ -120,8 +124,9 @@ export default function CheckoutPage() {
                     </div>
 
                     <details className="mt-4">
-                        <summary className="cursor-pointer text-sm font-semibold text-brand-600">
-                            + Add a new address
+                        <summary className="flex cursor-pointer items-center gap-1 text-sm font-semibold text-brand-600">
+                            <Plus size={14} />
+                            Add a new address
                         </summary>
                         <form
                             onSubmit={saveAddress}
@@ -161,14 +166,20 @@ export default function CheckoutPage() {
                 </div>
 
                 <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h3>Payment method</h3>
+                    <h3 className="flex items-center gap-1.5">
+                        <Banknote size={18} />
+                        Payment method
+                    </h3>
                     <p className="mt-2 text-sm text-slate-500">
                         Cash on Delivery (online payments coming soon)
                     </p>
                 </div>
 
                 <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h3>Coupon</h3>
+                    <h3 className="flex items-center gap-1.5">
+                        <Tag size={18} />
+                        Coupon
+                    </h3>
                     <div className="mt-3 flex gap-2">
                         <input
                             className="input flex-1"
@@ -209,10 +220,11 @@ export default function CheckoutPage() {
                 </h2>
                 {error && <p className="error-text mt-4">{error}</p>}
                 <button
-                    className="btn mt-4 w-full"
+                    className="btn mt-4 w-full flex items-center justify-center gap-1.5"
                     onClick={placeOrder}
                     disabled={!addressId || placing}
                 >
+                    {!placing && <CheckCircle size={16} />}
                     {placing ? 'Placing order...' : 'Place order'}
                 </button>
             </div>

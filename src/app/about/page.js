@@ -1,3 +1,5 @@
+import { HeartHandshake, ShieldCheck, Truck } from 'lucide-react';
+
 const STATS = [
     { label: 'Happy customers', value: '10K+' },
     { label: 'Products listed', value: '500+' },
@@ -9,19 +11,17 @@ const VALUES = [
     {
         title: 'Quality first',
         desc: 'Every product is checked for quality before it reaches your doorstep.',
-        icon: <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" />,
+        icon: ShieldCheck,
     },
     {
         title: 'Fast & reliable delivery',
         desc: 'We partner with trusted couriers to get your order to you quickly.',
-        icon: (
-            <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7zM6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z" />
-        ),
+        icon: Truck,
     },
     {
         title: 'Customer first',
         desc: 'Easy returns and a support team that actually helps.',
-        icon: <path d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 7v5l3 3" />,
+        icon: HeartHandshake,
     },
 ];
 
@@ -62,18 +62,7 @@ export default function AboutPage() {
                             className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm"
                         >
                             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-                                <svg
-                                    width="22"
-                                    height="22"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.8"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    {v.icon}
-                                </svg>
+                                <v.icon size={22} strokeWidth={1.8} />
                             </span>
                             <h3 className="mt-4">{v.title}</h3>
                             <p className="mt-2 text-sm text-slate-500">

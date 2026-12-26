@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight, ShoppingCart, Trash2, Truck } from 'lucide-react';
 import { api } from '../../lib/api';
 
 export default function CartPage() {
@@ -70,32 +71,23 @@ export default function CartPage() {
 
             {cart.items.length === 0 ? (
                 <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                    <svg
-                        width="40"
-                        height="40"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <circle cx="9" cy="21" r="1" />
-                        <circle cx="20" cy="21" r="1" />
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                    </svg>
+                    <ShoppingCart size={40} strokeWidth={1.5} />
                     <p>Your cart is empty.</p>
-                    <Link href="/products" className="btn">
-                        Continue shopping →
+                    <Link
+                        href="/products"
+                        className="btn flex items-center gap-1.5"
+                    >
+                        Continue shopping <ArrowRight size={16} />
                     </Link>
                 </div>
             ) : (
                 <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[2fr_1fr]">
                     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         {remainingForFreeDelivery > 0 && (
-                            <p className="mb-4 rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">
+                            <p className="mb-4 flex items-center gap-1.5 rounded-lg bg-brand-50 px-3 py-2 text-xs font-medium text-brand-700">
+                                <Truck size={14} />
                                 Add ₹{remainingForFreeDelivery} more to qualify
-                                for free delivery 🚚
+                                for free delivery
                             </p>
                         )}
                         {cart.items.map((item) => (
@@ -150,18 +142,7 @@ export default function CartPage() {
                                         }
                                         aria-label="Remove item"
                                     >
-                                        <svg
-                                            width="16"
-                                            height="16"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                        >
-                                            <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0-1 14a2 2 0 01-2 2H7a2 2 0 01-2-2L4 6" />
-                                        </svg>
+                                        <Trash2 size={16} />
                                     </button>
                                 </div>
                             </div>
@@ -184,8 +165,11 @@ export default function CartPage() {
                                     : 'Free'}
                             </span>
                         </p>
-                        <Link href="/checkout" className="btn mt-5 w-full">
-                            Proceed to checkout
+                        <Link
+                            href="/checkout"
+                            className="btn mt-5 w-full flex items-center justify-center gap-1.5"
+                        >
+                            Proceed to checkout <ArrowRight size={16} />
                         </Link>
                         <Link
                             href="/products"

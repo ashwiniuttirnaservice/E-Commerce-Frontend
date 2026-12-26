@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Plus, Trash2, X } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { badgeClass } from '../../../lib/status';
 
@@ -198,8 +199,9 @@ export default function AdminProductsPage() {
                                     <button
                                         type="button"
                                         onClick={() => removeImage(url)}
-                                        className="absolute inset-0 hidden items-center justify-center bg-black/50 text-xs font-semibold text-white group-hover:flex"
+                                        className="absolute inset-0 hidden items-center justify-center gap-1 bg-black/50 text-xs font-semibold text-white group-hover:flex"
                                     >
+                                        <X size={14} />
                                         Remove
                                     </button>
                                 </div>
@@ -218,10 +220,11 @@ export default function AdminProductsPage() {
                     }
                 />
                 <button
-                    className="btn sm:col-span-2"
+                    className="btn sm:col-span-2 flex items-center justify-center gap-1.5"
                     type="submit"
                     disabled={uploading}
                 >
+                    <Plus size={16} />
                     Add product
                 </button>
             </form>
@@ -274,9 +277,10 @@ export default function AdminProductsPage() {
                                     </button>
                                 )}
                                 <button
-                                    className="btn secondary"
+                                    className="btn secondary flex items-center gap-1.5"
                                     onClick={() => remove(p._id)}
                                 >
+                                    <Trash2 size={14} />
                                     Delete
                                 </button>
                             </td>

@@ -1,4 +1,11 @@
 import Link from 'next/link';
+import {
+    ArrowRight,
+    Headset,
+    RotateCcw,
+    ShieldCheck,
+    Truck,
+} from 'lucide-react';
 
 const BACKEND = process.env.BACKEND_URL || 'http://localhost:4000';
 
@@ -31,26 +38,22 @@ const TRUST_BADGES = [
     {
         title: 'Free delivery',
         desc: 'On all orders, no minimum',
-        icon: (
-            <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7zM6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z" />
-        ),
+        icon: Truck,
     },
     {
         title: 'Easy returns',
         desc: '7-day hassle-free returns',
-        icon: (
-            <path d="M4 4v6h6M20 20v-6h-6M4 10a8 8 0 0114-5M20 14a8 8 0 01-14 5" />
-        ),
+        icon: RotateCcw,
     },
     {
         title: 'Secure payments',
         desc: 'Your data is always protected',
-        icon: <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z" />,
+        icon: ShieldCheck,
     },
     {
         title: '24/7 support',
         desc: "We're here whenever you need",
-        icon: <path d="M12 2a10 10 0 100 20 10 10 0 000-20zM12 7v5l3 3" />,
+        icon: Headset,
     },
 ];
 
@@ -80,7 +83,7 @@ export default async function HomePage() {
                             href="/products"
                             className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-brand-700 shadow-lg transition hover:bg-brand-50"
                         >
-                            Browse products →
+                            Browse products <ArrowRight size={16} />
                         </Link>
                         <Link
                             href="/about"
@@ -99,18 +102,7 @@ export default async function HomePage() {
                         className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm"
                     >
                         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-                            <svg
-                                width="22"
-                                height="22"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                {b.icon}
-                            </svg>
+                            <b.icon size={22} strokeWidth={1.8} />
                         </span>
                         <p className="text-sm font-semibold text-slate-900">
                             {b.title}
@@ -147,9 +139,9 @@ export default async function HomePage() {
                     <h2>Featured products</h2>
                     <Link
                         href="/products"
-                        className="text-sm font-semibold text-brand-600 hover:text-brand-700"
+                        className="flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
                     >
-                        View all →
+                        View all <ArrowRight size={14} />
                     </Link>
                 </div>
 

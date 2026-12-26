@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { badgeClass } from '../../../lib/status';
 
@@ -72,7 +73,8 @@ export default function AdminCategoriesPage() {
                         setForm({ ...form, description: e.target.value })
                     }
                 />
-                <button className="btn" type="submit">
+                <button className="btn flex items-center gap-1.5" type="submit">
+                    <Plus size={16} />
                     Add category
                 </button>
             </form>
@@ -105,9 +107,10 @@ export default function AdminCategoriesPage() {
                                     Toggle
                                 </button>
                                 <button
-                                    className="btn secondary"
+                                    className="btn secondary flex items-center gap-1.5"
                                     onClick={() => remove(c._id)}
                                 >
+                                    <Trash2 size={14} />
                                     Delete
                                 </button>
                             </td>
