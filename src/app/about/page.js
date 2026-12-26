@@ -1,4 +1,5 @@
 import { HeartHandshake, ShieldCheck, Truck } from 'lucide-react';
+import { projectConfig } from '../../config/projectConfig';
 
 const STATS = [
     { label: 'Happy customers', value: '10K+' },
@@ -36,7 +37,7 @@ export default function AboutPage() {
                     We're building a store people actually enjoy shopping at
                 </h1>
                 <p className="mx-auto mt-4 max-w-xl text-slate-300">
-                    Standard Store started with a simple idea: make online
+                    {projectConfig.name} started with a simple idea: make online
                     shopping straightforward, affordable, and dependable — no
                     gimmicks, just good products delivered well.
                 </p>
@@ -79,8 +80,8 @@ export default function AboutPage() {
                     We're a small team obsessed with getting the basics right —
                     accurate product listings, honest pricing, and orders that
                     arrive on time. Whether you're shopping for everyday
-                    essentials or something special, we want Standard Store to
-                    be the place you come back to.
+                    essentials or something special, we want{' '}
+                    {projectConfig.name} to be the place you come back to.
                 </p>
             </section>
         </div>

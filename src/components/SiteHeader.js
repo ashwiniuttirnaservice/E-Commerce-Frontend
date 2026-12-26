@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Menu, Search, ShoppingCart, User } from 'lucide-react';
+import { projectConfig } from '../config/projectConfig';
 
 const NAV_LINKS = [
     { href: '/products', label: 'Products' },
@@ -32,7 +33,7 @@ export default function SiteHeader() {
             <header className="site-header">
                 <div className="container flex items-center gap-4">
                     <Link href="/" className="logo shrink-0">
-                        Standard Store
+                        {projectConfig.logo.text}
                     </Link>
 
                     <form

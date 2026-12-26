@@ -2,21 +2,22 @@
 
 import { useState } from 'react';
 import { Mail, MapPin, Phone, Send } from 'lucide-react';
+import { projectConfig } from '../../config/projectConfig';
 
 const INFO = [
     {
         title: 'Email us',
-        value: 'support@example.com',
+        value: projectConfig.contact.email,
         icon: Mail,
     },
     {
         title: 'Call us',
-        value: '+91-00000-00000',
+        value: projectConfig.contact.phone,
         icon: Phone,
     },
     {
         title: 'Visit us',
-        value: 'Pune, Maharashtra, India',
+        value: projectConfig.contact.address,
         icon: MapPin,
     },
 ];

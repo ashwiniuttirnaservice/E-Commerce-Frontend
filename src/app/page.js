@@ -2,8 +2,10 @@ import Link from 'next/link';
 import {
     ArrowRight,
     Headset,
+    Play,
     RotateCcw,
     ShieldCheck,
+    Sparkles,
     Truck,
 } from 'lucide-react';
 
@@ -68,10 +70,11 @@ export default async function HomePage() {
             <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-700 via-brand-600 to-indigo-500 px-8 py-16 text-center text-white sm:py-24">
                 <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.15),transparent_60%)]" />
                 <div className="relative">
-                    <p className="text-sm font-semibold uppercase tracking-widest text-brand-100">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-accent-300 backdrop-blur">
+                        <Sparkles size={13} />
                         New season, new arrivals
-                    </p>
-                    <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                    </span>
+                    <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
                         Shop everything you need
                     </h1>
                     <p className="mx-auto mt-4 max-w-xl text-brand-50/90">
@@ -87,8 +90,9 @@ export default async function HomePage() {
                         </Link>
                         <Link
                             href="/about"
-                            className="inline-flex items-center gap-2 rounded-lg border border-white/40 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+                            className="inline-flex items-center gap-2 rounded-lg border border-accent-400/60 px-6 py-3 text-sm font-semibold text-white transition hover:bg-accent-500/15"
                         >
+                            <Play size={14} className="fill-current" />
                             Learn more
                         </Link>
                     </div>
@@ -96,12 +100,18 @@ export default async function HomePage() {
             </section>
 
             <section className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {TRUST_BADGES.map((b) => (
+                {TRUST_BADGES.map((b, i) => (
                     <div
                         key={b.title}
                         className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm"
                     >
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                        <span
+                            className={`flex h-11 w-11 items-center justify-center rounded-full ${
+                                i % 2 === 0
+                                    ? 'bg-brand-50 text-brand-600'
+                                    : 'bg-accent-50 text-accent-600'
+                            }`}
+                        >
                             <b.icon size={22} strokeWidth={1.8} />
                         </span>
                         <p className="text-sm font-semibold text-slate-900">
@@ -116,13 +126,19 @@ export default async function HomePage() {
                 <section className="mt-16">
                     <h2>Shop by category</h2>
                     <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-                        {categories.map((c) => (
+                        {categories.map((c, i) => (
                             <Link
                                 key={c._id}
                                 href={`/products?category=${c._id}`}
                                 className="group flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
                             >
-                                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br from-brand-500 to-brand-700 text-lg font-bold text-white">
+                                <span
+                                    className={`flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br text-lg font-bold text-white ${
+                                        i % 3 === 0
+                                            ? 'from-accent-500 to-accent-700'
+                                            : 'from-brand-500 to-brand-700'
+                                    }`}
+                                >
                                     {c.name.charAt(0).toUpperCase()}
                                 </span>
                                 <span className="text-sm font-semibold text-slate-800 group-hover:text-brand-600">
@@ -192,7 +208,7 @@ export default async function HomePage() {
                         placeholder="you@example.com"
                         className="flex-1 rounded-lg border-0 px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
                     />
-                    <button type="submit" className="btn">
+                    <button type="submit" className="btn accent">
                         Subscribe
                     </button>
                 </form>
