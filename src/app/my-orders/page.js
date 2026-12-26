@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Package, XCircle } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { api } from '../../lib/api';
 import { badgeClass } from '../../lib/status';
+import { openAtomCheckout } from '../../lib/atomCheckout';
 
 const STEPS = [
     'pending',
@@ -15,6 +16,21 @@ const STEPS = [
     'delivered',
 ];
 const TERMINAL = ['cancelled', 'return_requested', 'returned'];
+
+const PAYMENT_BANNERS = {
+    success: {
+        className: 'badge-green',
+        text: 'Payment successful! Your order is confirmed.',
+    },
+    failed: {
+        className: 'badge-red',
+        text: 'Payment failed. You can retry payment below.',
+    },
+    error: {
+        className: 'badge-red',
+        text: 'Something went wrong verifying your payment. Please contact support if money was deducted.',
+    },
+};
 
 function OrderProgress({ status }) {
     if (TERMINAL.includes(status)) return null;
@@ -34,7 +50,7 @@ function OrderProgress({ status }) {
                                 : 'bg-slate-100 text-slate-400'
                         }`}
                     >
-                        {i < currentIndex ? <Check size={12} /> : i + 1}
+                        {i < currentIndex ? '✓' : i + 1}
                     </div>
                     {i < STEPS.length - 1 && (
                         <div
@@ -48,8 +64,19 @@ function OrderProgress({ status }) {
 }
 
 export default function MyOrdersPage() {
+    return (
+        <Suspense fallback={<p className="text-slate-500">Loading...</p>}>
+            <MyOrdersPageInner />
+        </Suspense>
+    );
+}
+
+function MyOrdersPageInner() {
+    const searchParams = useSearchParams();
+    const paymentResult = searchParams.get('payment');
     const [orders, setOrders] = useState(null);
     const [error, setError] = useState('');
+    const [retrying, setRetrying] = useState(null);
 
     function load() {
         api.get('/orders/my')
@@ -68,22 +95,54 @@ export default function MyOrdersPage() {
         }
     }
 
+    async function retryPayment(orderId) {
+        setRetrying(orderId);
+        setError('');
+        try {
+            const intent = await api.post(
+                `/payments/online/${orderId}/initiate`,
+                {},
+            );
+            await openAtomCheckout(intent);
+        } catch (err) {
+            setError(err.message);
+            setRetrying(null);
+        }
+    }
+
+    const banner = PAYMENT_BANNERS[paymentResult];
+
     return (
         <div>
             <h1>My orders</h1>
+            {banner && (
+                <p
+                    className={`badge ${banner.className} mt-4 block w-fit px-4 py-2 text-sm`}
+                >
+                    {banner.text}
+                </p>
+            )}
             {error && <p className="error-text mt-4">{error}</p>}
 
             {orders === null ? (
                 <p className="mt-6 text-slate-500">Loading...</p>
             ) : orders.length === 0 ? (
                 <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                    <Package size={40} strokeWidth={1.5} />
-                    <p>You have no orders yet.</p>
-                    <Link
-                        href="/products"
-                        className="btn flex items-center gap-1.5"
+                    <svg
+                        width="40"
+                        height="40"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
                     >
-                        Start shopping <ArrowRight size={16} />
+                        <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7zM6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z" />
+                    </svg>
+                    <p>You have no orders yet.</p>
+                    <Link href="/products" className="btn">
+                        Start shopping →
                     </Link>
                 </div>
             ) : (
@@ -138,10 +197,18 @@ export default function MyOrdersPage() {
                                         className="flex items-center gap-3 py-2.5"
                                     >
                                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
-                                            <Package
-                                                size={16}
-                                                strokeWidth={1.8}
-                                            />
+                                            <svg
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.8"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7zM6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z" />
+                                            </svg>
                                         </span>
                                         <span className="flex-1">
                                             {item.name} × {item.quantity}
@@ -153,17 +220,30 @@ export default function MyOrdersPage() {
                                 ))}
                             </ul>
 
-                            {['pending', 'confirmed'].includes(
-                                o.orderStatus,
-                            ) && (
-                                <button
-                                    className="btn secondary mt-4 flex items-center gap-1.5"
-                                    onClick={() => cancel(o._id)}
-                                >
-                                    <XCircle size={16} />
-                                    Cancel order
-                                </button>
-                            )}
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {o.paymentMethod === 'online' &&
+                                    o.paymentStatus !== 'paid' && (
+                                        <button
+                                            className="btn"
+                                            onClick={() => retryPayment(o._id)}
+                                            disabled={retrying === o._id}
+                                        >
+                                            {retrying === o._id
+                                                ? 'Opening payment…'
+                                                : 'Pay now'}
+                                        </button>
+                                    )}
+                                {['pending', 'confirmed'].includes(
+                                    o.orderStatus,
+                                ) && (
+                                    <button
+                                        className="btn secondary"
+                                        onClick={() => cancel(o._id)}
+                                    >
+                                        Cancel order
+                                    </button>
+                                )}
+                            </div>
                         </div>
                     ))}
                 </div>

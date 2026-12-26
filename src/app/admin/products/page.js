@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { badgeClass } from '../../../lib/status';
 
@@ -45,7 +44,10 @@ export default function AdminProductsPage() {
         try {
             const uploaded = await Promise.all(
                 files.map((file) =>
-                    api.upload('/admin/uploads/image?folder=products', file),
+                    api.upload(
+                        '/admin/uploads/image?folder=e-commerce/products',
+                        file,
+                    ),
                 ),
             );
             setForm((f) => ({
@@ -199,9 +201,8 @@ export default function AdminProductsPage() {
                                     <button
                                         type="button"
                                         onClick={() => removeImage(url)}
-                                        className="absolute inset-0 hidden items-center justify-center gap-1 bg-black/50 text-xs font-semibold text-white group-hover:flex"
+                                        className="absolute inset-0 hidden items-center justify-center bg-black/50 text-xs font-semibold text-white group-hover:flex"
                                     >
-                                        <X size={14} />
                                         Remove
                                     </button>
                                 </div>
@@ -220,11 +221,10 @@ export default function AdminProductsPage() {
                     }
                 />
                 <button
-                    className="btn sm:col-span-2 flex items-center justify-center gap-1.5"
+                    className="btn sm:col-span-2"
                     type="submit"
                     disabled={uploading}
                 >
-                    <Plus size={16} />
                     Add product
                 </button>
             </form>
@@ -265,24 +265,25 @@ export default function AdminProductsPage() {
                                     {p.status}
                                 </span>
                             </td>
-                            <td className="whitespace-nowrap">
-                                {p.status !== 'published' && (
+                            <td>
+                                <div className="flex flex-wrap gap-2">
+                                    {p.status !== 'published' && (
+                                        <button
+                                            className="btn secondary"
+                                            onClick={() =>
+                                                setStatus(p._id, 'published')
+                                            }
+                                        >
+                                            Publish
+                                        </button>
+                                    )}
                                     <button
-                                        className="btn secondary mr-2"
-                                        onClick={() =>
-                                            setStatus(p._id, 'published')
-                                        }
+                                        className="btn secondary"
+                                        onClick={() => remove(p._id)}
                                     >
-                                        Publish
+                                        Delete
                                     </button>
-                                )}
-                                <button
-                                    className="btn secondary flex items-center gap-1.5"
-                                    onClick={() => remove(p._id)}
-                                >
-                                    <Trash2 size={14} />
-                                    Delete
-                                </button>
+                                </div>
                             </td>
                         </tr>
                     ))}

@@ -14,6 +14,7 @@ const links = [
     { href: '/admin/customers', label: 'Customers' },
     { href: '/admin/coupons', label: 'Coupons & offers' },
     { href: '/admin/reviews', label: 'Reviews' },
+    { href: '/admin/contact-messages', label: 'Contact messages' },
 ];
 
 export default function AdminLayout({ children }) {

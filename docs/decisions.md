@@ -9,9 +9,11 @@ Newest at the top.
 ---
 
 ### Accordion, Input (with file/upload mode), Image, ImageModal, FilePreview ported from `gdp-progessive-web`
+
 A sister project (`~/Desktop/gp/gdp-progessive-web`) already had well-built,
 dependency-light versions of these. Ported rather than rebuilt from scratch,
 with these deliberate changes on the way in:
+
 - Dropped its `cn`/`clsx`/`tailwind-merge` helper — replaced with a one-line
   local class-joiner, to avoid two new dependencies for something this small.
 - Dropped its bundled placeholder PNG asset — replaced with a generic
@@ -25,6 +27,7 @@ with these deliberate changes on the way in:
   Confirmed with the user before installing.
 
 ### No general UI library (no shadcn/Radix/MUI)
+
 Considered when asked to build a reusable `Input` component. Decided against
 pulling one in: the project already has a `.input` Tailwind utility class, a
 theme (`brand`/`accent` tokens), and `lucide-react` for icons — a styled-input
@@ -35,6 +38,7 @@ justify a dependency (file upload UI was judged complex enough; a plain
 styled `<input>` was not).
 
 ### lucide-react for all icons, no exceptions
+
 Replaced every hand-rolled inline SVG icon, emoji icon, and text symbol
 (`★`, `✓`, `→`) across the entire client app with `lucide-react` icons.
 Chosen for: per-icon imports (tree-shakeable, keeps bundles small — relevant
@@ -47,6 +51,7 @@ reasons — only `X` survived, since it doubles as a generic shape. Custom
 brand marks live in `components/icons/BrandIcons.js` instead.
 
 ### Color/font theme, split into its own file
+
 Centralized the Tailwind v4 `@theme` block (previously inline in
 `globals.css`) into `src/styles/tailwind-theme.css`, imported once. Palette
 and type choices were pulled from a reference design (ShopWave, a Dribbble
@@ -60,11 +65,13 @@ the OS system font the whole time. Fixed by loading both fonts properly via
 `next/font/google` in `layout.js`.
 
 ### `projectConfig.js` as the single source of brand identity
+
 Project name, tagline, contact details, and social links were hardcoded in
 several places (header, footer, contact page, admin login, about page copy).
 Centralized into one config object so changing the brand means editing one
 file.
 
 ### Prettier: 4-space indentation
+
 Set up `.prettierrc` with `tabWidth: 4` and a `npm run format` script,
 scoped to the `client/` folder only (not `api/`), per explicit request.

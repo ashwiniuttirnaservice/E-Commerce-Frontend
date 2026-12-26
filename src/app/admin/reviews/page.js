@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Star } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { badgeClass } from '../../../lib/status';
 
@@ -38,13 +37,7 @@ export default function AdminReviewsPage() {
                 <tbody>
                     {reviews.map((r) => (
                         <tr key={r._id}>
-                            <td className="font-medium flex items-center gap-1">
-                                <Star
-                                    size={14}
-                                    className="fill-amber-500 text-amber-500"
-                                />
-                                {r.rating} / 5
-                            </td>
+                            <td className="font-medium">★ {r.rating} / 5</td>
                             <td className="max-w-xs truncate text-slate-600">
                                 {r.comment}
                             </td>
@@ -55,19 +48,25 @@ export default function AdminReviewsPage() {
                                     {r.moderationStatus}
                                 </span>
                             </td>
-                            <td className="whitespace-nowrap">
-                                <button
-                                    className="btn secondary mr-2"
-                                    onClick={() => moderate(r._id, 'approved')}
-                                >
-                                    Approve
-                                </button>
-                                <button
-                                    className="btn secondary"
-                                    onClick={() => moderate(r._id, 'rejected')}
-                                >
-                                    Reject
-                                </button>
+                            <td>
+                                <div className="flex flex-wrap gap-2">
+                                    <button
+                                        className="btn secondary"
+                                        onClick={() =>
+                                            moderate(r._id, 'approved')
+                                        }
+                                    >
+                                        Approve
+                                    </button>
+                                    <button
+                                        className="btn secondary"
+                                        onClick={() =>
+                                            moderate(r._id, 'rejected')
+                                        }
+                                    >
+                                        Reject
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     ))}
