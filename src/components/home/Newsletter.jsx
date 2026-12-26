@@ -8,8 +8,8 @@ export default function Newsletter() {
         <section className="mt-20 overflow-hidden rounded-3xl bg-slate-900 px-8 py-14 text-center text-white">
             <h2 className="text-white">Stay in the loop</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-slate-300">
-                Get early access to new arrivals, offers and restocks —
-                straight to your inbox.
+                Get early access to new arrivals, offers and restocks — straight
+                to your inbox.
             </p>
             <form className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row">
                 <div className="flex-1">
