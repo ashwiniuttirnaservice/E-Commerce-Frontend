@@ -1,0 +1,44 @@
+/*
+ * Tailwind v4 theme tokens (CSS-first config).
+ * Everything declared inside `@theme` here is generated into regular
+ * Tailwind utility classes automatically — e.g. `--color-brand-600`
+ * becomes usable as `bg-brand-600`, `text-brand-600`, `border-brand-600`,
+ * `--font-display` becomes usable as `font-display`, etc.
+ *
+ * Imported once from `src/app/globals.css`.
+ */
+
+@theme {
+    /* Brand (primary) — indigo/violet */
+    --color-brand-50: #eef2ff;
+    --color-brand-100: #e0e7ff;
+    --color-brand-200: #c7d2fe;
+    --color-brand-300: #a5b4fc;
+    --color-brand-400: #818cf8;
+    --color-brand-500: #6c63ff;
+    --color-brand-600: #5b4fe5;
+    --color-brand-700: #4a3fd1;
+    --color-brand-800: #3d34a8;
+    --color-brand-900: #332c85;
+
+    /* Accent — warm orange, for secondary CTAs, badges, highlights */
+    --color-accent-50: #fff1ec;
+    --color-accent-100: #ffe1d5;
+    --color-accent-300: #ffab8f;
+    --color-accent-500: #ff6b4a;
+    --color-accent-600: #f1552f;
+    --color-accent-700: #d8411f;
+
+    /* Misc semantic colors */
+    --color-ink: #111827;
+    --color-sale: #e11d48;
+
+    /* Fonts — the actual families are loaded via next/font in layout.js,
+       which exposes them as the --font-inter / --font-jakarta variables. */
+    --font-sans:
+        var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto,
+        sans-serif;
+    --font-display:
+        var(--font-jakarta), var(--font-inter), system-ui, -apple-system,
+        sans-serif;
+}

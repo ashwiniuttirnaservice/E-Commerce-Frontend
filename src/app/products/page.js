@@ -1,9 +1,11 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { PackageSearch, Search, SlidersHorizontal } from 'lucide-react';
 import { api } from '../../lib/api';
+import Input from '../../components/ui/Input';
+import ProductCard from '../../components/ProductCard';
 
 export default function ProductsPage() {
     return (
@@ -131,50 +133,48 @@ function ProductsPageInner() {
                 }}
                 className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
             >
-                <div className="relative min-w-45 flex-1">
-                    <input
-                        className="input w-full pl-9"
+                <div className="min-w-45 flex-1">
+                    <Input
+                        icon={Search}
+                        clearable
                         placeholder="Search products"
                         value={filters.search}
                         onChange={(e) =>
                             setFilters({ ...filters, search: e.target.value })
                         }
+                        className="rounded-xl border-slate-200 bg-slate-50 shadow-none transition-colors focus:bg-white focus:ring-4 focus:ring-brand-100"
                     />
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                        <svg
-                            width="15"
-                            height="15"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <circle cx="11" cy="11" r="7" />
-                            <path d="M21 21l-4.3-4.3" />
-                        </svg>
-                    </span>
                 </div>
-                <input
-                    className="input w-32"
-                    placeholder="Min price"
-                    type="number"
-                    value={filters.minPrice}
-                    onChange={(e) =>
-                        setFilters({ ...filters, minPrice: e.target.value })
-                    }
-                />
-                <input
-                    className="input w-32"
-                    placeholder="Max price"
-                    type="number"
-                    value={filters.maxPrice}
-                    onChange={(e) =>
-                        setFilters({ ...filters, maxPrice: e.target.value })
-                    }
-                />
-                <button className="btn" type="submit">
+                <div className="w-32">
+                    <Input
+                        placeholder="Min price"
+                        type="number"
+                        value={filters.minPrice}
+                        onChange={(e) =>
+                            setFilters({
+                                ...filters,
+                                minPrice: e.target.value,
+                            })
+                        }
+                        className="rounded-xl border-slate-200 bg-slate-50 shadow-none transition-colors focus:bg-white focus:ring-4 focus:ring-brand-100"
+                    />
+                </div>
+                <div className="w-32">
+                    <Input
+                        placeholder="Max price"
+                        type="number"
+                        value={filters.maxPrice}
+                        onChange={(e) =>
+                            setFilters({
+                                ...filters,
+                                maxPrice: e.target.value,
+                            })
+                        }
+                        className="rounded-xl border-slate-200 bg-slate-50 shadow-none transition-colors focus:bg-white focus:ring-4 focus:ring-brand-100"
+                    />
+                </div>
+                <button className="btn flex items-center gap-1.5" type="submit">
+                    <SlidersHorizontal size={16} />
                     Filter
                 </button>
             </form>
@@ -195,57 +195,14 @@ function ProductsPageInner() {
                 </div>
             ) : items.length === 0 ? (
                 <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                    <svg
-                        width="40"
-                        height="40"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <circle cx="11" cy="11" r="7" />
-                        <path d="M21 21l-4.3-4.3" />
-                    </svg>
+                    <PackageSearch size={40} strokeWidth={1.5} />
                     <p>No products found. Try adjusting your filters.</p>
                 </div>
             ) : (
                 <div className="product-grid">
-                    {items.map((p) => {
-                        const discount = p.salePrice
-                            ? Math.round(100 - (p.salePrice / p.price) * 100)
-                            : 0;
-                        return (
-                            <Link
-                                key={p._id}
-                                href={`/products/${p.slug}`}
-                                className="product-card group relative"
-                            >
-                                {discount > 0 && (
-                                    <span className="absolute left-5 top-5 z-10 rounded-full bg-rose-600 px-2 py-0.5 text-xs font-bold text-white">
-                                        -{discount}%
-                                    </span>
-                                )}
-                                <img src={p.images?.[0] || ''} alt={p.name} />
-                                <h3>{p.name}</h3>
-                                <div className="price">
-                                    {p.salePrice ? (
-                                        <>
-                                            <span className="sale">
-                                                ₹{p.salePrice}
-                                            </span>
-                                            <span className="original">
-                                                ₹{p.price}
-                                            </span>
-                                        </>
-                                    ) : (
-                                        <span>₹{p.price}</span>
-                                    )}
-                                </div>
-                            </Link>
-                        );
-                    })}
+                    {items.map((p) => (
+                        <ProductCard key={p._id} product={p} />
+                    ))}
                 </div>
             )}
         </div>

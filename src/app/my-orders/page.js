@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight, Check, Package, XCircle } from 'lucide-react';
 import { api } from '../../lib/api';
 import { badgeClass } from '../../lib/status';
 
@@ -33,7 +34,7 @@ function OrderProgress({ status }) {
                                 : 'bg-slate-100 text-slate-400'
                         }`}
                     >
-                        {i < currentIndex ? '✓' : i + 1}
+                        {i < currentIndex ? <Check size={12} /> : i + 1}
                     </div>
                     {i < STEPS.length - 1 && (
                         <div
@@ -76,21 +77,13 @@ export default function MyOrdersPage() {
                 <p className="mt-6 text-slate-500">Loading...</p>
             ) : orders.length === 0 ? (
                 <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
-                    <svg
-                        width="40"
-                        height="40"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                    >
-                        <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7zM6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z" />
-                    </svg>
+                    <Package size={40} strokeWidth={1.5} />
                     <p>You have no orders yet.</p>
-                    <Link href="/products" className="btn">
-                        Start shopping →
+                    <Link
+                        href="/products"
+                        className="btn flex items-center gap-1.5"
+                    >
+                        Start shopping <ArrowRight size={16} />
                     </Link>
                 </div>
             ) : (
@@ -145,18 +138,10 @@ export default function MyOrdersPage() {
                                         className="flex items-center gap-3 py-2.5"
                                     >
                                         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
-                                            <svg
-                                                width="16"
-                                                height="16"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.8"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                            >
-                                                <path d="M3 7h11v8H3zM14 10h4l3 3v2h-7zM6 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z" />
-                                            </svg>
+                                            <Package
+                                                size={16}
+                                                strokeWidth={1.8}
+                                            />
                                         </span>
                                         <span className="flex-1">
                                             {item.name} × {item.quantity}
@@ -172,9 +157,10 @@ export default function MyOrdersPage() {
                                 o.orderStatus,
                             ) && (
                                 <button
-                                    className="btn secondary mt-4"
+                                    className="btn secondary mt-4 flex items-center gap-1.5"
                                     onClick={() => cancel(o._id)}
                                 >
+                                    <XCircle size={16} />
                                     Cancel order
                                 </button>
                             )}

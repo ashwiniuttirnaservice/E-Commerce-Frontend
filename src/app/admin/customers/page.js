@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Lock, Unlock } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { badgeClass } from '../../../lib/status';
 
@@ -48,9 +49,14 @@ export default function AdminCustomersPage() {
                             </td>
                             <td>
                                 <button
-                                    className="btn secondary"
+                                    className="btn secondary flex items-center gap-1.5"
                                     onClick={() => toggleBlock(c)}
                                 >
+                                    {c.status === 'active' ? (
+                                        <Lock size={14} />
+                                    ) : (
+                                        <Unlock size={14} />
+                                    )}
                                     {c.status === 'active'
                                         ? 'Block'
                                         : 'Unblock'}

@@ -1,26 +1,24 @@
 'use client';
 
 import { useState } from 'react';
+import { Mail, MapPin, Phone, Send } from 'lucide-react';
+import { projectConfig } from '../../config/projectConfig';
 
 const INFO = [
     {
         title: 'Email us',
-        value: 'support@example.com',
-        icon: <path d="M3 5h18v14H3zM3 7l9 6 9-6" />,
+        value: projectConfig.contact.email,
+        icon: Mail,
     },
     {
         title: 'Call us',
-        value: '+91-00000-00000',
-        icon: (
-            <path d="M3 5c0 9 7 16 16 16l2-5-6-2-2 2c-2-1-4-3-5-5l2-2-2-6z" />
-        ),
+        value: projectConfig.contact.phone,
+        icon: Phone,
     },
     {
         title: 'Visit us',
-        value: 'Pune, Maharashtra, India',
-        icon: (
-            <path d="M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12zM12 11a2 2 0 100-4 2 2 0 000 4z" />
-        ),
+        value: projectConfig.contact.address,
+        icon: MapPin,
     },
 ];
 
@@ -53,18 +51,7 @@ export default function ContactPage() {
                         className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm"
                     >
                         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-                            <svg
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                {i.icon}
-                            </svg>
+                            <i.icon size={20} strokeWidth={1.8} />
                         </span>
                         <p className="text-sm font-semibold text-slate-900">
                             {i.title}
@@ -123,7 +110,11 @@ export default function ContactPage() {
                                 required
                             />
                         </div>
-                        <button className="btn w-full" type="submit">
+                        <button
+                            className="btn w-full flex items-center justify-center gap-1.5"
+                            type="submit"
+                        >
+                            <Send size={16} />
                             Send message
                         </button>
                     </form>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import { api } from '../../../lib/api';
 
 const empty = {
@@ -117,7 +118,11 @@ export default function AdminCouponsPage() {
                         setForm({ ...form, usageLimit: e.target.value })
                     }
                 />
-                <button className="btn sm:col-span-2" type="submit">
+                <button
+                    className="btn sm:col-span-2 flex items-center justify-center gap-1.5"
+                    type="submit"
+                >
+                    <Plus size={16} />
                     Add coupon
                 </button>
             </form>
@@ -154,9 +159,10 @@ export default function AdminCouponsPage() {
                             </td>
                             <td>
                                 <button
-                                    className="btn secondary"
+                                    className="btn secondary flex items-center gap-1.5"
                                     onClick={() => remove(c._id)}
                                 >
+                                    <Trash2 size={14} />
                                     Delete
                                 </button>
                             </td>

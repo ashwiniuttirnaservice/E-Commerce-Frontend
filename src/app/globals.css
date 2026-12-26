@@ -1,16 +1,5 @@
 @import 'tailwindcss';
-
-@theme {
-    --color-brand-50: #eef2ff;
-    --color-brand-100: #e0e7ff;
-    --color-brand-500: #6366f1;
-    --color-brand-600: #4f46e5;
-    --color-brand-700: #4338ca;
-    --color-ink: #0f172a;
-    --color-sale: #e11d48;
-    --font-sans:
-        'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-}
+@import '../styles/tailwind-theme.css';
 
 @layer base {
     body {
@@ -23,15 +12,15 @@
     }
 
     h1 {
-        @apply text-3xl font-bold tracking-tight text-slate-900;
+        @apply font-display text-3xl font-bold tracking-tight text-ink;
     }
 
     h2 {
-        @apply text-2xl font-bold tracking-tight text-slate-900;
+        @apply font-display text-2xl font-bold tracking-tight text-ink;
     }
 
     h3 {
-        @apply text-lg font-semibold text-slate-900;
+        @apply font-display text-lg font-semibold text-ink;
     }
 }
 
@@ -50,7 +39,7 @@
     }
 
     .logo {
-        @apply bg-linear-to-r from-brand-600 to-brand-500 bg-clip-text text-xl font-extrabold tracking-tight text-transparent;
+        @apply bg-linear-to-r from-brand-600 to-brand-500 bg-clip-text font-display text-xl font-extrabold tracking-tight text-transparent;
     }
 
     .nav-links {
@@ -114,6 +103,14 @@
 
     .btn.secondary {
         @apply border border-slate-300 bg-white text-slate-700 shadow-none hover:bg-slate-50;
+    }
+
+    .btn.accent {
+        @apply bg-linear-to-r from-accent-600 to-accent-500 bg-none;
+    }
+
+    .badge-pill {
+        @apply inline-flex items-center gap-1.5 rounded-full border border-accent-100 bg-accent-50 px-3.5 py-1.5 text-xs font-semibold text-accent-700;
     }
 
     /* Admin table */

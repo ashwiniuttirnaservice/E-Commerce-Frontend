@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { LogOut } from 'lucide-react';
 import { api } from '../../lib/api';
 
 const QUICK_LINKS = [
@@ -83,9 +84,10 @@ export default function AccountPage() {
                         </div>
                     </dl>
                     <button
-                        className="btn secondary mt-6 w-full"
+                        className="btn secondary mt-6 w-full flex items-center justify-center gap-1.5"
                         onClick={logout}
                     >
+                        <LogOut size={16} />
                         Log out
                     </button>
                 </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { CheckCircle2, ShoppingCart } from 'lucide-react';
 import { api } from '../../../lib/api';
 
 export default function ProductDetailPage() {
@@ -103,14 +104,16 @@ export default function ProductDetailPage() {
                 </div>
 
                 <button
-                    className="btn mt-2"
+                    className="btn mt-2 flex items-center gap-1.5"
                     onClick={addToCart}
                     disabled={product.stock <= 0}
                 >
+                    <ShoppingCart size={16} />
                     Add to cart
                 </button>
                 {message && (
-                    <p className="mt-3 text-sm font-medium text-emerald-600">
+                    <p className="mt-3 flex items-center gap-1.5 text-sm font-medium text-emerald-600">
+                        <CheckCircle2 size={16} />
                         {message}
                     </p>
                 )}
