@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Mail, MapPin, Phone, Send } from 'lucide-react';
 import { projectConfig } from '../../config/projectConfig';
+import { api } from '../../lib/api';
 
 const INFO = [
     {
@@ -25,10 +26,21 @@ const INFO = [
 export default function ContactPage() {
     const [form, setForm] = useState({ name: '', email: '', message: '' });
     const [sent, setSent] = useState(false);
+    const [error, setError] = useState('');
+    const [submitting, setSubmitting] = useState(false);
 
-    function submit(e) {
+    async function submit(e) {
         e.preventDefault();
-        setSent(true);
+        setError('');
+        setSubmitting(true);
+        try {
+            await api.post('/contact', form);
+            setSent(true);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            setSubmitting(false);
+        }
     }
 
     return (
@@ -110,12 +122,14 @@ export default function ContactPage() {
                                 required
                             />
                         </div>
+                        {error && <p className="error-text">{error}</p>}
                         <button
                             className="btn w-full flex items-center justify-center gap-1.5"
                             type="submit"
+                            disabled={submitting}
                         >
                             <Send size={16} />
-                            Send message
+                            {submitting ? 'Sending…' : 'Send message'}
                         </button>
                     </form>
                 )}

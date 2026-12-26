@@ -22,6 +22,10 @@ const COLORS = {
     archived: 'badge-red',
     approved: 'badge-green',
     rejected: 'badge-red',
+    // contact message statuses
+    new: 'badge-yellow',
+    read: 'badge-gray',
+    resolved: 'badge-green',
 };
 
 export function badgeClass(status) {
