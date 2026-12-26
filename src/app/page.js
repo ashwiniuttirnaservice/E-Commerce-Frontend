@@ -8,6 +8,10 @@ import {
     Sparkles,
     Truck,
 } from 'lucide-react';
+import ProductCard from '../components/ProductCard';
+import TrustBadges from '../components/home/TrustBadges';
+import CategoryGrid from '../components/home/CategoryGrid';
+import Newsletter from '../components/home/Newsletter';
 
 const BACKEND = process.env.BACKEND_URL || 'http://localhost:4000';
 
@@ -99,56 +103,9 @@ export default async function HomePage() {
                 </div>
             </section>
 
-            <section className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {TRUST_BADGES.map((b, i) => (
-                    <div
-                        key={b.title}
-                        className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-5 text-center shadow-sm"
-                    >
-                        <span
-                            className={`flex h-11 w-11 items-center justify-center rounded-full ${
-                                i % 2 === 0
-                                    ? 'bg-brand-50 text-brand-600'
-                                    : 'bg-accent-50 text-accent-600'
-                            }`}
-                        >
-                            <b.icon size={22} strokeWidth={1.8} />
-                        </span>
-                        <p className="text-sm font-semibold text-slate-900">
-                            {b.title}
-                        </p>
-                        <p className="text-xs text-slate-500">{b.desc}</p>
-                    </div>
-                ))}
-            </section>
+            <TrustBadges badges={TRUST_BADGES} />
 
-            {categories.length > 0 && (
-                <section className="mt-16">
-                    <h2>Shop by category</h2>
-                    <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-                        {categories.map((c, i) => (
-                            <Link
-                                key={c._id}
-                                href={`/products?category=${c._id}`}
-                                className="group flex flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-8 text-center shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                            >
-                                <span
-                                    className={`flex h-12 w-12 items-center justify-center rounded-full bg-linear-to-br text-lg font-bold text-white ${
-                                        i % 3 === 0
-                                            ? 'from-accent-500 to-accent-700'
-                                            : 'from-brand-500 to-brand-700'
-                                    }`}
-                                >
-                                    {c.name.charAt(0).toUpperCase()}
-                                </span>
-                                <span className="text-sm font-semibold text-slate-800 group-hover:text-brand-600">
-                                    {c.name}
-                                </span>
-                            </Link>
-                        ))}
-                    </div>
-                </section>
-            )}
+            <CategoryGrid categories={categories} />
 
             <section className="mt-16">
                 <div className="flex items-end justify-between">
@@ -168,51 +125,13 @@ export default async function HomePage() {
                 ) : (
                     <div className="product-grid">
                         {products.map((p) => (
-                            <Link
-                                key={p._id}
-                                href={`/products/${p.slug}`}
-                                className="product-card group"
-                            >
-                                <img src={p.images?.[0] || ''} alt={p.name} />
-                                <h3>{p.name}</h3>
-                                <div className="price">
-                                    {p.salePrice ? (
-                                        <>
-                                            <span className="sale">
-                                                ₹{p.salePrice}
-                                            </span>
-                                            <span className="original">
-                                                ₹{p.price}
-                                            </span>
-                                        </>
-                                    ) : (
-                                        <span>₹{p.price}</span>
-                                    )}
-                                </div>
-                            </Link>
+                            <ProductCard key={p._id} product={p} />
                         ))}
                     </div>
                 )}
             </section>
 
-            <section className="mt-20 overflow-hidden rounded-3xl bg-slate-900 px-8 py-14 text-center text-white">
-                <h2 className="text-white">Stay in the loop</h2>
-                <p className="mx-auto mt-2 max-w-md text-sm text-slate-300">
-                    Get early access to new arrivals, offers and restocks —
-                    straight to your inbox.
-                </p>
-                <form className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row">
-                    <input
-                        type="email"
-                        required
-                        placeholder="you@example.com"
-                        className="flex-1 rounded-lg border-0 px-4 py-2.5 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
-                    />
-                    <button type="submit" className="btn accent">
-                        Subscribe
-                    </button>
-                </form>
-            </section>
+            <Newsletter />
         </div>
     );
 }

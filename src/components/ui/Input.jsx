@@ -4,6 +4,7 @@ import { forwardRef, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { compressImage } from '../../lib/imageCompressor';
+import { cn } from '../../lib/cn';
 import FilePreview from './FilePreview';
 
 function mergeRefs(...refs) {
@@ -131,11 +132,13 @@ const Input = forwardRef(function Input(
                         aria-invalid={Boolean(error)}
                         aria-describedby={describedBy}
                         onChange={onChange}
-                        className={`input w-full ${Icon ? 'pl-9' : ''} ${
-                            error
-                                ? 'border-sale focus:border-sale focus:ring-rose-100'
-                                : ''
-                        } ${className}`}
+                        className={cn(
+                            'input w-full',
+                            Icon && 'pl-9',
+                            error &&
+                                'border-sale focus:border-sale focus:ring-rose-100',
+                            className,
+                        )}
                         {...rest}
                     />
                 </div>,
@@ -182,13 +185,14 @@ const Input = forwardRef(function Input(
                     aria-invalid={Boolean(error)}
                     aria-describedby={describedBy}
                     onChange={handleChange}
-                    className={`input w-full ${Icon ? 'pl-9' : ''} ${
-                        hasValue ? 'pr-9' : ''
-                    } ${
-                        error
-                            ? 'border-sale focus:border-sale focus:ring-rose-100'
-                            : ''
-                    } ${className}`}
+                    className={cn(
+                        'input w-full',
+                        Icon && 'pl-9',
+                        hasValue && 'pr-9',
+                        error &&
+                            'border-sale focus:border-sale focus:ring-rose-100',
+                        className,
+                    )}
                     {...rest}
                 />
                 {hasValue && (
@@ -286,13 +290,14 @@ const Input = forwardRef(function Input(
             }
             onDragLeave={draggable ? () => setIsDragOver(false) : undefined}
             onDrop={draggable ? handleDrop : undefined}
-            className={`relative flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed px-3 py-2 text-sm transition ${
-                showClear ? 'pr-9' : ''
-            } ${
+            className={cn(
+                'relative flex cursor-pointer items-center gap-2 rounded-lg border-2 border-dashed px-3 py-2 text-sm transition',
+                showClear && 'pr-9',
                 isDragOver
                     ? 'border-brand-500 bg-brand-50 text-brand-700'
-                    : 'border-slate-300 text-slate-600 hover:border-brand-400'
-            } ${className}`}
+                    : 'border-slate-300 text-slate-600 hover:border-brand-400',
+                className,
+            )}
         >
             <Upload className="h-4 w-4 shrink-0" strokeWidth={1.75} />
             <span className="truncate">

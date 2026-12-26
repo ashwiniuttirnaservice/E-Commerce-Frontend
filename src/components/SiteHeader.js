@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Menu, Search, ShoppingCart, User } from 'lucide-react';
 import { projectConfig } from '../config/projectConfig';
+import Input from './ui/Input';
 
 const NAV_LINKS = [
     { href: '/products', label: 'Products' },
@@ -38,17 +39,16 @@ export default function SiteHeader() {
 
                     <form
                         onSubmit={submitSearch}
-                        className="relative hidden flex-1 max-w-md md:block"
+                        className="hidden flex-1 max-w-md md:block"
                     >
-                        <input
-                            className="input w-full pl-9"
+                        <Input
+                            icon={Search}
+                            clearable
                             placeholder="Search products…"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
+                            className="rounded-full border-transparent bg-slate-100 shadow-none transition-colors focus:bg-white focus:ring-4 focus:ring-brand-100"
                         />
-                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
-                            <Search size={16} />
-                        </span>
                     </form>
 
                     <nav className="nav-links ml-auto hidden sm:flex">
@@ -114,17 +114,16 @@ export default function SiteHeader() {
 
                 <form
                     onSubmit={submitSearch}
-                    className="container relative mt-3 block md:hidden"
+                    className="container mt-3 block md:hidden"
                 >
-                    <input
-                        className="input w-full pl-9"
+                    <Input
+                        icon={Search}
+                        clearable
                         placeholder="Search products…"
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
+                        className="rounded-full border-transparent bg-slate-100 shadow-none transition-colors focus:bg-white focus:ring-4 focus:ring-brand-100"
                     />
-                    <span className="pointer-events-none absolute left-8 top-1/2 -translate-y-1/2 text-slate-400">
-                        <Search size={16} />
-                    </span>
                 </form>
             </header>
         </>
