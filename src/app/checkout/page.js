@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Banknote, CheckCircle, MapPin, Plus, Tag } from 'lucide-react';
 import { api } from '../../lib/api';
+import { openAtomCheckout } from '../../lib/atomCheckout';
 
 const emptyAddress = {
     recipientName: '',

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, Package, XCircle } from 'lucide-react';
 import { api } from '../../lib/api';
 import { badgeClass } from '../../lib/status';
+import { openAtomCheckout } from '../../lib/atomCheckout';
 
 const STEPS = [
     'pending',
@@ -15,6 +16,12 @@ const STEPS = [
     'delivered',
 ];
 const TERMINAL = ['cancelled', 'return_requested', 'returned'];
+
+const PAYMENT_BANNERS = {
+  success: { className: 'badge-green', text: 'Payment successful! Your order is confirmed.' },
+  failed: { className: 'badge-red', text: 'Payment failed. You can retry payment below.' },
+  error: { className: 'badge-red', text: 'Something went wrong verifying your payment. Please contact support if money was deducted.' },
+};
 
 function OrderProgress({ status }) {
     if (TERMINAL.includes(status)) return null;
