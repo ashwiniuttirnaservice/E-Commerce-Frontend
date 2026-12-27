@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Menu } from 'lucide-react';
+import { LogOut, Menu, Store } from 'lucide-react';
+import toast from 'react-hot-toast';
+import Logo from '../../components/Logo';
 import { api } from '../../lib/api';
 
 const links = [
@@ -43,6 +45,15 @@ export default function AdminLayout({ children }) {
         setMenuOpen(false);
     }, [pathname]);
 
+    async function signOut() {
+        try {
+            await api.post('/auth/logout', {});
+            router.replace('/admin/login');
+        } catch (err) {
+            toast.error(err.message);
+        }
+    }
+
     if (pathname === '/admin/login') return children;
     if (!checked) {
         return (
@@ -76,13 +87,16 @@ export default function AdminLayout({ children }) {
 
             <div className="admin-layout">
                 <aside
-                    className={`admin-sidebar fixed inset-y-0 left-0 z-40 transform transition-transform duration-200 md:static md:translate-x-0 ${
+                    className={`admin-sidebar fixed inset-y-0 left-0 z-40 flex transform flex-col overflow-y-auto transition-transform duration-200 md:sticky md:top-0 md:h-screen md:translate-x-0 ${
                         menuOpen ? 'translate-x-0' : '-translate-x-full'
                     }`}
                 >
-                    <h3 className="mb-4 hidden px-6 text-xs font-bold uppercase tracking-widest text-slate-400 md:block">
-                        Admin Panel
-                    </h3>
+                    <div className="mb-6 px-6">
+                        <Logo />
+                        <p className="mt-4 text-xs font-bold uppercase tracking-widest text-slate-400">
+                            Admin Panel
+                        </p>
+                    </div>
                     <nav>
                         {links.map((l) => (
                             <Link
@@ -96,6 +110,21 @@ export default function AdminLayout({ children }) {
                             </Link>
                         ))}
                     </nav>
+                    <div className="mt-auto border-t border-slate-200 px-3 pt-4 text-sm font-medium text-slate-600">
+                        <Link
+                            href="/"
+                            className="flex items-center gap-3 rounded-lg px-4 py-2.5 transition hover:bg-slate-100"
+                        >
+                            <Store size={18} /> View store
+                        </Link>
+                        <button
+                            type="button"
+                            onClick={signOut}
+                            className="flex w-full items-center gap-3 rounded-lg px-4 py-2.5 transition hover:bg-slate-100"
+                        >
+                            <LogOut size={18} /> Sign out
+                        </button>
+                    </div>
                 </aside>
 
                 <div className="admin-main">{children}</div>

@@ -1,137 +1,198 @@
 import Link from 'next/link';
-import {
-    ArrowRight,
-    Headset,
-    Play,
-    RotateCcw,
-    ShieldCheck,
-    Sparkles,
-    Truck,
-} from 'lucide-react';
-import ProductCard from '../components/ProductCard';
+import { PackageSearch } from 'lucide-react';
+import { homeContent } from '../config/homeContent';
+import { projectConfig } from '../config/projectConfig';
+import { discountPercent, effectivePrice, formatPrice } from '../lib/format';
+import HeroCarousel from '../components/home/HeroCarousel';
 import TrustBadges from '../components/home/TrustBadges';
-import CategoryGrid from '../components/home/CategoryGrid';
-import Newsletter from '../components/home/Newsletter';
+import CategoryShowcase from '../components/home/CategoryShowcase';
+import CategoryPromoBanners from '../components/home/CategoryPromoBanners';
+import ShopByPrice from '../components/home/ShopByPrice';
+import BrandSpotlight from '../components/home/BrandSpotlight';
+import DealsBand from '../components/home/DealsBand';
+import ProductTabs from '../components/home/ProductTabs';
 
 const BACKEND = process.env.BACKEND_URL || 'http://localhost:4000';
 
-async function getFeaturedProducts() {
-    try {
-        const res = await fetch(`${BACKEND}/api/products?limit=8`, {
-            cache: 'no-store',
-        });
-        if (!res.ok) return [];
-        const data = await res.json();
-        return data.items || [];
-    } catch {
-        return [];
-    }
-}
+// Rebuild the page at most once a minute instead of on every request.
+export const revalidate = 60;
 
-async function getCategories() {
+const RAIL_SIZE = 12;
+
+async function fetchJson(path, fallback) {
     try {
-        const res = await fetch(`${BACKEND}/api/categories`, {
-            cache: 'no-store',
+        const res = await fetch(`${BACKEND}/api${path}`, {
+            next: { revalidate },
         });
-        if (!res.ok) return [];
+        if (!res.ok) return fallback;
         return await res.json();
     } catch {
-        return [];
+        return fallback;
     }
 }
 
-const TRUST_BADGES = [
-    {
-        title: 'Free delivery',
-        desc: 'On all orders, no minimum',
-        icon: Truck,
-    },
-    {
-        title: 'Easy returns',
-        desc: '7-day hassle-free returns',
-        icon: RotateCcw,
-    },
-    {
-        title: 'Secure payments',
-        desc: 'Your data is always protected',
-        icon: ShieldCheck,
-    },
-    {
-        title: '24/7 support',
-        desc: "We're here whenever you need",
-        icon: Headset,
-    },
-];
+const firstImages = (products, n) =>
+    products
+        .map((p) => p.images?.[0])
+        .filter(Boolean)
+        .slice(0, n);
+
+const lowestPrice = (products) =>
+    formatPrice(Math.min(...products.map(effectivePrice)));
+
+/**
+ * Splits one pool of newest products into the home page sections.
+ * The products API caps `limit` at 100, so with a larger catalog the
+ * sections draw from the 100 most recent products.
+ */
+function buildSections(products, categories) {
+    const inStock = products.filter((p) => p.stock > 0);
+
+    const deals = inStock
+        .filter((p) => discountPercent(p) > 0)
+        .sort((a, b) => discountPercent(b) - discountPercent(a))
+        .slice(0, RAIL_SIZE);
+
+    const newArrivals = products.slice(0, RAIL_SIZE);
+
+    const { maxPrice } = homeContent.budgetRail;
+    const budget = inStock
+        .filter((p) => effectivePrice(p) <= maxPrice)
+        .sort((a, b) => effectivePrice(a) - effectivePrice(b))
+        .slice(0, RAIL_SIZE);
+
+    const byCategory = categories
+        .map((category) => ({
+            category,
+            products: products.filter(
+                (p) => String(p.categoryId) === String(category._id),
+            ),
+        }))
+        .filter((group) => group.products.length > 0);
+
+    // Four cards fill one row: up to three categories plus "Deals".
+    const showcase = byCategory
+        .slice(0, deals.length ? 3 : 4)
+        .map(({ category, products: items }) => ({
+            title: category.name,
+            href: `/products?category=${category._id}`,
+            image: category.image || firstImages(items, 1)[0],
+        }));
+    if (deals.length) {
+        showcase.push({
+            title: 'Deals',
+            href: '/#deals',
+            image: firstImages(deals, 1)[0],
+        });
+    }
+
+    const tabs = [
+        { id: 'new', label: 'New arrivals', products: newArrivals },
+        ...byCategory.map(({ category, products: items }) => ({
+            id: category._id,
+            label: category.name,
+            products: items.slice(0, RAIL_SIZE),
+        })),
+        {
+            id: 'budget',
+            label: `Under ${formatPrice(maxPrice)}`,
+            products: budget,
+        },
+    ].filter((tab) => tab.products.length > 0);
+
+    // Promo banner for the category with the deepest discount.
+    const banners = byCategory
+        .map(({ category, products: items }) => {
+            const maxOff = Math.max(0, ...items.map(discountPercent));
+            return {
+                category,
+                maxOff,
+                headline:
+                    maxOff > 0
+                        ? `Up to ${maxOff}% off`
+                        : `Starting at ${lowestPrice(items)}`,
+                images: firstImages(items, 2),
+            };
+        })
+        .sort((a, b) => b.maxOff - a.maxOff)
+        .slice(0, 1);
+
+    // Brands with the most products first.
+    const brandCounts = new Map();
+    for (const { brand } of products) {
+        if (brand) brandCounts.set(brand, (brandCounts.get(brand) || 0) + 1);
+    }
+    const brands = [...brandCounts]
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+        .slice(0, 8);
+
+    return { deals, newArrivals, showcase, tabs, banners, brands };
+}
+
+/** Hero slides, filled with real photos when they name a `productSource`. */
+function buildSlides(sources) {
+    return homeContent.heroSlides.map((slide) => {
+        const items = sources[slide.productSource];
+        return items?.length
+            ? { ...slide, images: firstImages(items, 2) }
+            : slide;
+    });
+}
 
 export default async function HomePage() {
-    const [products, categories] = await Promise.all([
-        getFeaturedProducts(),
-        getCategories(),
+    const [productPage, categories] = await Promise.all([
+        fetchJson('/products?limit=100&sort=-createdAt', { items: [] }),
+        fetchJson('/categories', []),
     ]);
+    const products = productPage.items || [];
+    const { deals, newArrivals, showcase, tabs, banners, brands } =
+        buildSections(products, categories);
+    const slides = buildSlides({ deals, 'new-arrivals': newArrivals });
+    const sectionClass = 'mx-auto w-full max-w-7xl px-4 sm:px-5';
 
     return (
-        <div>
-            <section className="relative overflow-hidden rounded-3xl bg-linear-to-br from-brand-700 via-brand-600 to-indigo-500 px-8 py-16 text-center text-white sm:py-24">
-                <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.15),transparent_60%)]" />
-                <div className="relative">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-widest text-accent-300 backdrop-blur">
-                        <Sparkles size={13} />
-                        New season, new arrivals
-                    </span>
-                    <h1 className="mt-4 text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
-                        Shop everything you need
-                    </h1>
-                    <p className="mx-auto mt-4 max-w-xl text-brand-50/90">
-                        Quality products, fast delivery, and easy returns — all
-                        in one place.
-                    </p>
-                    <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                        <Link
-                            href="/products"
-                            className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-brand-700 shadow-lg transition hover:bg-brand-50"
-                        >
-                            Browse products <ArrowRight size={16} />
-                        </Link>
-                        <Link
-                            href="/about"
-                            className="inline-flex items-center gap-2 rounded-lg border border-accent-400/60 px-6 py-3 text-sm font-semibold text-white transition hover:bg-accent-500/15"
-                        >
-                            <Play size={14} className="fill-current" />
-                            Learn more
-                        </Link>
-                    </div>
-                </div>
-            </section>
+        // Full-width page: coloured bands run edge to edge, the rest is centred.
+        <div className="full-bleed -mb-16 -mt-8">
+            <h1 className="sr-only">{projectConfig.name}</h1>
+            <HeroCarousel slides={slides} />
 
-            <TrustBadges badges={TRUST_BADGES} />
-
-            <CategoryGrid categories={categories} />
-
-            <section className="mt-16">
-                <div className="flex items-end justify-between">
-                    <h2>Featured products</h2>
-                    <Link
-                        href="/products"
-                        className="flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
-                    >
-                        View all <ArrowRight size={14} />
-                    </Link>
-                </div>
-
+            <div className="flex flex-col gap-12 pt-8 sm:gap-16 sm:pt-12">
                 {products.length === 0 ? (
-                    <p className="mt-6 rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
-                        No products yet — add some from the admin panel.
-                    </p>
-                ) : (
-                    <div className="product-grid">
-                        {products.map((p) => (
-                            <ProductCard key={p._id} product={p} />
-                        ))}
+                    <div className={sectionClass}>
+                        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 p-12 text-center text-slate-500">
+                            <PackageSearch size={40} strokeWidth={1.5} />
+                            <p>
+                                New products are on their way. Check back soon.
+                            </p>
+                            <Link href="/products" className="btn">
+                                Browse the store
+                            </Link>
+                        </div>
                     </div>
+                ) : (
+                    <>
+                        <div className={sectionClass}>
+                            <CategoryShowcase cards={showcase} />
+                        </div>
+                        <div className={sectionClass}>
+                            <ProductTabs title="Top picks" tabs={tabs} />
+                        </div>
+                        <div>
+                            <CategoryPromoBanners banners={banners} />
+                            <DealsBand products={deals} />
+                        </div>
+                        <div className={sectionClass}>
+                            <BrandSpotlight brands={brands} />
+                        </div>
+                        <div className={sectionClass}>
+                            <ShopByPrice prices={homeContent.priceTiles} />
+                        </div>
+                    </>
                 )}
-            </section>
 
-            <Newsletter />
+                <TrustBadges badges={homeContent.highlights} />
+            </div>
         </div>
     );
 }

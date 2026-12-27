@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { PackageSearch, Search, SlidersHorizontal } from 'lucide-react';
 import { api } from '../../lib/api';
 import Input from '../../components/ui/Input';
-import ProductCard from '../../components/ProductCard';
+import ProductTile from '../../components/home/ProductTile';
 
 export default function ProductsPage() {
     return (
@@ -19,14 +19,19 @@ function ProductsPageInner() {
     const searchParams = useSearchParams();
     const categoryFromUrl = searchParams.get('category') || '';
     const searchFromUrl = searchParams.get('search') || '';
+    const minPriceFromUrl = searchParams.get('minPrice') || '';
+    const maxPriceFromUrl = searchParams.get('maxPrice') || '';
+    const brandFromUrl = searchParams.get('brand') || '';
+    const sortFromUrl = searchParams.get('sort') || '-createdAt';
     const [items, setItems] = useState([]);
     const [total, setTotal] = useState(null);
     const [filters, setFilters] = useState({
         search: searchFromUrl,
-        minPrice: '',
-        maxPrice: '',
+        minPrice: minPriceFromUrl,
+        maxPrice: maxPriceFromUrl,
         category: categoryFromUrl,
-        sort: '-createdAt',
+        brand: brandFromUrl,
+        sort: sortFromUrl,
     });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -55,11 +60,22 @@ function ProductsPageInner() {
             ...filters,
             category: categoryFromUrl,
             search: searchFromUrl,
+            minPrice: minPriceFromUrl,
+            maxPrice: maxPriceFromUrl,
+            brand: brandFromUrl,
+            sort: sortFromUrl,
         };
         setFilters(next);
         load(next);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [categoryFromUrl, searchFromUrl]);
+    }, [
+        categoryFromUrl,
+        searchFromUrl,
+        minPriceFromUrl,
+        maxPriceFromUrl,
+        brandFromUrl,
+        sortFromUrl,
+    ]);
 
     function clearFilters() {
         const next = {
@@ -67,6 +83,7 @@ function ProductsPageInner() {
             minPrice: '',
             maxPrice: '',
             category: '',
+            brand: '',
             sort: '-createdAt',
         };
         setFilters(next);
@@ -75,6 +92,7 @@ function ProductsPageInner() {
 
     const hasActiveFilters =
         filters.category ||
+        filters.brand ||
         filters.search ||
         filters.minPrice ||
         filters.maxPrice;
@@ -110,6 +128,11 @@ function ProductsPageInner() {
                     {filters.category && (
                         <span className="badge badge-yellow">
                             Category filter active
+                        </span>
+                    )}
+                    {filters.brand && (
+                        <span className="badge badge-gray">
+                            Brand: {filters.brand}
                         </span>
                     )}
                     {filters.search && (
@@ -201,7 +224,7 @@ function ProductsPageInner() {
             ) : (
                 <div className="product-grid">
                     {items.map((p) => (
-                        <ProductCard key={p._id} product={p} />
+                        <ProductTile key={p._id} product={p} />
                     ))}
                 </div>
             )}

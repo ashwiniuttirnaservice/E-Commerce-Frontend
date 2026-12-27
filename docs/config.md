@@ -5,7 +5,7 @@ Back to [PROJECT.md](../PROJECT.md).
 **`src/config/projectConfig.js`** is the single source of truth for project
 identity — name, tagline, logo, contact details, social links. Change the
 brand here once instead of hunting down every page/component that hardcodes
-"Standard Store", an email address, etc.
+"Shree Kala Trading", an email address, etc.
 
 ```js
 import { projectConfig } from '../config/projectConfig';

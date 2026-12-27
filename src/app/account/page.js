@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { LogOut } from 'lucide-react';
 import { api } from '../../lib/api';
+import { notifyStoreChanged } from '../../lib/storeEvents';
 
 const QUICK_LINKS = [
     {
@@ -48,6 +49,7 @@ export default function AccountPage() {
                 await api.post('/auth/register', form);
             }
             loadMe();
+            notifyStoreChanged();
         } catch (err) {
             setError(err.message);
         } finally {
@@ -58,6 +60,7 @@ export default function AccountPage() {
     async function logout() {
         await api.post('/auth/logout', {});
         setUser(null);
+        notifyStoreChanged();
     }
 
     if (user) {

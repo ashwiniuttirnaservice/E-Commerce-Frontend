@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ShoppingCart, Trash2, Truck } from 'lucide-react';
 import { api } from '../../lib/api';
+import { notifyStoreChanged } from '../../lib/storeEvents';
 
 export default function CartPage() {
     const [cart, setCart] = useState(null);
@@ -24,6 +25,7 @@ export default function CartPage() {
                 quantity,
             });
             load();
+            notifyStoreChanged();
         } catch (err) {
             setError(err.message);
         }
@@ -35,6 +37,7 @@ export default function CartPage() {
                 body: { variantSku },
             });
             load();
+            notifyStoreChanged();
         } catch (err) {
             setError(err.message);
         }

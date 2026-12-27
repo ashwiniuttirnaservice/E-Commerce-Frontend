@@ -1,294 +1,385 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import {
+    ExternalLink,
+    Eye,
+    EyeOff,
+    Pencil,
+    Plus,
+    Search,
+    Trash2,
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import ConfirmDialog from '../../../components/admin/ConfirmDialog';
+import ProductForm from '../../../components/admin/ProductForm';
 import { api } from '../../../lib/api';
+import { effectivePrice, formatPrice } from '../../../lib/format';
 import { badgeClass } from '../../../lib/status';
 
-const empty = {
-    name: '',
-    slug: '',
-    description: '',
-    categoryId: '',
-    brand: '',
-    images: [],
-    price: '',
-    salePrice: '',
-    sku: '',
-    stock: '',
-    status: 'draft',
-};
+const LOW_STOCK_THRESHOLD = 5;
+
+const iconButton =
+    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50';
+
+function StockCell({ stock }) {
+    if (stock <= 0) {
+        return <span className="font-semibold text-sale">Out of stock</span>;
+    }
+    if (stock <= LOW_STOCK_THRESHOLD) {
+        return (
+            <span className="font-semibold text-accent-700">{stock} left</span>
+        );
+    }
+    return stock;
+}
+
+function PriceCell({ product }) {
+    const price = effectivePrice(product);
+    return (
+        <>
+            <span className="font-medium">{formatPrice(price)}</span>
+            {price < product.price && (
+                <span className="block text-xs text-slate-500 line-through">
+                    {formatPrice(product.price)}
+                </span>
+            )}
+        </>
+    );
+}
 
 export default function AdminProductsPage() {
-    const [products, setProducts] = useState([]);
+    const [products, setProducts] = useState(null);
     const [categories, setCategories] = useState([]);
-    const [form, setForm] = useState(empty);
-    const [uploading, setUploading] = useState(false);
     const [error, setError] = useState('');
+    // null = list, 'new' = create form, otherwise the product being edited
+    const [editing, setEditing] = useState(null);
+    const [deleting, setDeleting] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const [filters, setFilters] = useState({
+        search: '',
+        status: '',
+        categoryId: '',
+        stock: '',
+    });
 
-    function load() {
-        api.get('/admin/products')
-            .then(setProducts)
-            .catch((err) => setError(err.message));
-        api.get('/admin/categories')
-            .then(setCategories)
-            .catch(() => {});
-    }
-
-    useEffect(load, []);
-
-    async function handleImageUpload(e) {
-        const files = Array.from(e.target.files || []);
-        if (files.length === 0) return;
-        setUploading(true);
-        setError('');
+    async function load() {
         try {
-            const uploaded = await Promise.all(
-                files.map((file) =>
-                    api.upload(
-                        '/admin/uploads/image?folder=e-commerce/products',
-                        file,
-                    ),
-                ),
-            );
-            setForm((f) => ({
-                ...f,
-                images: [...f.images, ...uploaded.map((u) => u.url)],
-            }));
+            const [items, cats] = await Promise.all([
+                api.get('/admin/products'),
+                api.get('/admin/categories'),
+            ]);
+            setProducts(items);
+            setCategories(cats);
+            setError('');
         } catch (err) {
             setError(err.message);
+        }
+    }
+
+    useEffect(() => {
+        load();
+    }, []);
+
+    async function run(action, message) {
+        setBusy(true);
+        try {
+            await action();
+            toast.success(message);
+            await load();
+        } catch (err) {
+            toast.error(err.message);
         } finally {
-            setUploading(false);
-            e.target.value = '';
+            setBusy(false);
         }
     }
 
-    function removeImage(url) {
-        setForm((f) => ({ ...f, images: f.images.filter((i) => i !== url) }));
+    function togglePublished(p) {
+        const publish = p.status !== 'published';
+        run(
+            () =>
+                api.patch(`/admin/products/${p._id}`, {
+                    status: publish ? 'published' : 'draft',
+                }),
+            publish ? `${p.name} is now in the store` : `${p.name} is hidden`,
+        );
     }
 
-    async function create(e) {
-        e.preventDefault();
-        try {
-            await api.post('/admin/products', {
-                ...form,
-                price: Number(form.price),
-                salePrice: form.salePrice ? Number(form.salePrice) : undefined,
-                stock: Number(form.stock || 0),
-            });
-            setForm(empty);
-            load();
-        } catch (err) {
-            setError(err.message);
-        }
+    async function confirmDelete() {
+        await run(
+            () => api.delete(`/admin/products/${deleting._id}`),
+            `${deleting.name} deleted`,
+        );
+        setDeleting(null);
     }
 
-    async function remove(id) {
-        await api.delete(`/admin/products/${id}`);
-        load();
+    if (editing) {
+        return (
+            <ProductForm
+                product={editing === 'new' ? null : editing}
+                categories={categories}
+                onCancel={() => setEditing(null)}
+                onSaved={() => {
+                    setEditing(null);
+                    load();
+                }}
+            />
+        );
     }
 
-    async function setStatus(id, status) {
-        await api.patch(`/admin/products/${id}`, { status });
-        load();
-    }
+    const categoryNames = new Map(categories.map((c) => [c._id, c.name]));
+    const search = filters.search.trim().toLowerCase();
+    const visible = (products || []).filter(
+        (p) =>
+            (!search ||
+                [p.name, p.sku, p.brand].some((v) =>
+                    v?.toLowerCase().includes(search),
+                )) &&
+            (!filters.status || p.status === filters.status) &&
+            (!filters.categoryId || p.categoryId === filters.categoryId) &&
+            (!filters.stock || p.stock <= LOW_STOCK_THRESHOLD),
+    );
+    const bindFilter = (name) => ({
+        value: filters[name],
+        onChange: (e) => setFilters({ ...filters, [name]: e.target.value }),
+    });
 
     return (
         <div>
-            <h1>Products</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h1>
+                    Products{' '}
+                    {products && (
+                        <span className="font-sans text-lg font-normal text-slate-500">
+                            ({products.length})
+                        </span>
+                    )}
+                </h1>
+                <button
+                    type="button"
+                    className="btn"
+                    onClick={() => setEditing('new')}
+                >
+                    <Plus size={16} /> Add product
+                </button>
+            </div>
 
-            <form
-                onSubmit={create}
-                className="mt-6 grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:grid-cols-2"
-            >
-                <input
-                    className="input"
-                    placeholder="Name"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    required
-                />
-                <input
-                    className="input"
-                    placeholder="Slug"
-                    value={form.slug}
-                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                    required
-                />
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-[2fr_1fr_1fr_1fr]">
+                <div className="relative">
+                    <Search
+                        size={16}
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+                    <input
+                        type="search"
+                        className="input w-full pl-9"
+                        placeholder="Search name, SKU or brand"
+                        aria-label="Search products"
+                        {...bindFilter('search')}
+                    />
+                </div>
                 <select
                     className="input"
-                    value={form.categoryId}
-                    onChange={(e) =>
-                        setForm({ ...form, categoryId: e.target.value })
-                    }
-                    required
+                    aria-label="Filter by status"
+                    {...bindFilter('status')}
                 >
-                    <option value="">Select category</option>
+                    <option value="">All statuses</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                    <option value="archived">Archived</option>
+                </select>
+                <select
+                    className="input"
+                    aria-label="Filter by category"
+                    {...bindFilter('categoryId')}
+                >
+                    <option value="">All categories</option>
                     {categories.map((c) => (
                         <option key={c._id} value={c._id}>
                             {c.name}
                         </option>
                     ))}
                 </select>
-                <input
+                <select
                     className="input"
-                    placeholder="Brand"
-                    value={form.brand}
-                    onChange={(e) =>
-                        setForm({ ...form, brand: e.target.value })
-                    }
-                />
-                <input
-                    className="input"
-                    placeholder="SKU"
-                    value={form.sku}
-                    onChange={(e) => setForm({ ...form, sku: e.target.value })}
-                    required
-                />
-                <input
-                    className="input"
-                    placeholder="Price"
-                    type="number"
-                    value={form.price}
-                    onChange={(e) =>
-                        setForm({ ...form, price: e.target.value })
-                    }
-                    required
-                />
-                <input
-                    className="input"
-                    placeholder="Sale price (optional)"
-                    type="number"
-                    value={form.salePrice}
-                    onChange={(e) =>
-                        setForm({ ...form, salePrice: e.target.value })
-                    }
-                />
-                <input
-                    className="input"
-                    placeholder="Stock"
-                    type="number"
-                    value={form.stock}
-                    onChange={(e) =>
-                        setForm({ ...form, stock: e.target.value })
-                    }
-                />
-
-                <div className="form-field sm:col-span-2">
-                    <label>Product images (uploaded to S3)</label>
-                    <input
-                        className="input"
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                        multiple
-                        onChange={handleImageUpload}
-                        disabled={uploading}
-                    />
-                    {uploading && (
-                        <p className="text-xs text-slate-400">Uploading…</p>
-                    )}
-                    {form.images.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-2">
-                            {form.images.map((url) => (
-                                <div
-                                    key={url}
-                                    className="group relative h-16 w-16 overflow-hidden rounded-lg border border-slate-200"
-                                >
-                                    <img
-                                        src={url}
-                                        alt=""
-                                        className="h-full w-full object-cover"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => removeImage(url)}
-                                        className="absolute inset-0 hidden items-center justify-center bg-black/50 text-xs font-semibold text-white group-hover:flex"
-                                    >
-                                        Remove
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
-
-                <textarea
-                    className="input sm:col-span-2"
-                    rows={3}
-                    placeholder="Description"
-                    value={form.description}
-                    onChange={(e) =>
-                        setForm({ ...form, description: e.target.value })
-                    }
-                />
-                <button
-                    className="btn sm:col-span-2"
-                    type="submit"
-                    disabled={uploading}
+                    aria-label="Filter by stock"
+                    {...bindFilter('stock')}
                 >
-                    Add product
-                </button>
-            </form>
-            {error && <p className="error-text mt-4">{error}</p>}
+                    <option value="">Any stock</option>
+                    <option value="low">Low or out of stock</option>
+                </select>
+            </div>
 
-            <table className="admin-table">
-                <thead>
-                    <tr>
-                        <th>Image</th>
-                        <th>Name</th>
-                        <th>SKU</th>
-                        <th>Price</th>
-                        <th>Stock</th>
-                        <th>Status</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {products.map((p) => (
-                        <tr key={p._id}>
-                            <td>
-                                {p.images?.[0] ? (
-                                    <img
-                                        src={p.images[0]}
-                                        alt=""
-                                        className="h-10 w-10 rounded-md object-cover"
-                                    />
-                                ) : (
-                                    <div className="h-10 w-10 rounded-md bg-slate-100" />
-                                )}
-                            </td>
-                            <td className="font-medium">{p.name}</td>
-                            <td>{p.sku}</td>
-                            <td>₹{p.price}</td>
-                            <td>{p.stock}</td>
-                            <td>
-                                <span className={badgeClass(p.status)}>
-                                    {p.status}
-                                </span>
-                            </td>
-                            <td>
-                                <div className="flex flex-wrap gap-2">
-                                    {p.status !== 'published' && (
+            {error && (
+                <p role="alert" className="error-text mt-4">
+                    {error}
+                </p>
+            )}
+            {!products && !error && (
+                <p className="mt-6 text-slate-500">Loading…</p>
+            )}
+
+            {products && visible.length === 0 && (
+                <p className="mt-6 rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+                    {products.length === 0
+                        ? 'No products yet. Add your first one.'
+                        : 'No products match these filters.'}
+                </p>
+            )}
+
+            {visible.length > 0 && (
+                <table className="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th className="max-xl:hidden">Category</th>
+                            <th className="max-lg:hidden">Price</th>
+                            <th className="max-lg:hidden">Stock</th>
+                            <th className="max-lg:hidden">Status</th>
+                            <th>
+                                <span className="sr-only">Actions</span>
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {visible.map((p) => (
+                            <tr key={p._id}>
+                                <td>
+                                    <div className="flex items-center gap-3">
+                                        {p.images?.[0] ? (
+                                            <img
+                                                src={p.images[0]}
+                                                alt=""
+                                                className="h-12 w-12 shrink-0 rounded-md object-cover"
+                                            />
+                                        ) : (
+                                            <div className="h-12 w-12 shrink-0 rounded-md bg-slate-100" />
+                                        )}
+                                        <div className="min-w-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => setEditing(p)}
+                                                className="cursor-pointer text-left font-medium wrap-anywhere text-slate-900 hover:text-brand-700"
+                                            >
+                                                {p.name}
+                                            </button>
+                                            <p className="text-xs wrap-anywhere text-slate-500">
+                                                {p.sku}
+                                                {p.variants?.length > 0 &&
+                                                    ` · ${p.variants.length} option${p.variants.length === 1 ? '' : 's'}`}
+                                            </p>
+                                            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs lg:hidden">
+                                                <span>
+                                                    {formatPrice(
+                                                        effectivePrice(p),
+                                                    )}
+                                                </span>
+                                                <span>
+                                                    Stock:{' '}
+                                                    <StockCell
+                                                        stock={p.stock}
+                                                    />
+                                                </span>
+                                                <span
+                                                    className={badgeClass(
+                                                        p.status,
+                                                    )}
+                                                >
+                                                    {p.status}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td className="max-xl:hidden">
+                                    {categoryNames.get(p.categoryId) || (
+                                        <span className="font-semibold text-sale">
+                                            No category
+                                        </span>
+                                    )}
+                                </td>
+                                <td className="max-lg:hidden">
+                                    <PriceCell product={p} />
+                                </td>
+                                <td className="max-lg:hidden">
+                                    <StockCell stock={p.stock} />
+                                </td>
+                                <td className="max-lg:hidden">
+                                    <span className={badgeClass(p.status)}>
+                                        {p.status}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div className="grid w-max grid-cols-2 justify-end lg:ml-auto lg:flex">
                                         <button
-                                            className="btn secondary"
-                                            onClick={() =>
-                                                setStatus(p._id, 'published')
+                                            type="button"
+                                            className={iconButton}
+                                            onClick={() => setEditing(p)}
+                                            aria-label={`Edit ${p.name}`}
+                                            title="Edit"
+                                        >
+                                            <Pencil size={16} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className={iconButton}
+                                            onClick={() => togglePublished(p)}
+                                            disabled={busy}
+                                            aria-label={
+                                                p.status === 'published'
+                                                    ? `Hide ${p.name} from the store`
+                                                    : `Publish ${p.name}`
+                                            }
+                                            title={
+                                                p.status === 'published'
+                                                    ? 'Hide from store'
+                                                    : 'Publish'
                                             }
                                         >
-                                            Publish
+                                            {p.status === 'published' ? (
+                                                <EyeOff size={16} />
+                                            ) : (
+                                                <Eye size={16} />
+                                            )}
                                         </button>
-                                    )}
-                                    <button
-                                        className="btn secondary"
-                                        onClick={() => remove(p._id)}
-                                    >
-                                        Delete
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+                                        {p.status === 'published' && (
+                                            <a
+                                                href={`/products/${p.slug}`}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className={iconButton}
+                                                aria-label={`View ${p.name} in the store`}
+                                                title="View in store"
+                                            >
+                                                <ExternalLink size={16} />
+                                            </a>
+                                        )}
+                                        <button
+                                            type="button"
+                                            className={iconButton}
+                                            onClick={() => setDeleting(p)}
+                                            aria-label={`Delete ${p.name}`}
+                                            title="Delete"
+                                        >
+                                            <Trash2 size={16} />
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            )}
+
+            {deleting && (
+                <ConfirmDialog
+                    title={`Delete ${deleting.name}?`}
+                    message="This cannot be undone. The product also leaves customers' carts. To only hide it from the store, cancel and use “Hide from store”."
+                    busy={busy}
+                    onConfirm={confirmDelete}
+                    onCancel={() => setDeleting(null)}
+                />
+            )}
         </div>
     );
 }

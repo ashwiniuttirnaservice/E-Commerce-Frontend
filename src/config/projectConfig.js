@@ -10,19 +10,17 @@
  */
 
 export const projectConfig = {
-    name: 'Standard Store',
-    shortName: 'Standard',
+    name: 'Shree Kala Trading',
+    shortName: 'Shree Kala',
     tagline: 'Quality products, fast delivery, and easy returns.',
-    description: 'Standard e-commerce storefront',
+    description: 'Shree Kala Trading online store',
 
-    // No image file exists yet — the logo is rendered as styled text
-    // (see `.logo` in globals.css / src/styles/tailwind-theme.css).
-    // Once a real logo image is added (e.g. public/logo.svg), set
-    // `logo.src` and swap the <span>/<p> logo markup for an <Image>.
+    // Image files live in src/assets (logo-mark.png, logo-full.png) and are
+    // rendered by components/Logo.jsx. The two text lines sit beside the mark.
     logo: {
-        text: 'Standard Store',
-        src: null,
-        alt: 'Standard Store logo',
+        text: 'Shree Kala',
+        subtext: 'Trading',
+        alt: 'Shree Kala Trading logo',
     },
 
     contact: {
@@ -38,7 +36,7 @@ export const projectConfig = {
     },
 
     footer: {
-        copyrightName: 'Standard Store',
+        copyrightName: 'Shree Kala Trading',
         taglineShort:
             'Quality products, fast delivery, and easy returns — your everyday online store.',
         strip: 'Secure payments · Easy returns · Fast delivery',

@@ -1,4 +1,4 @@
-# Standard Store — client
+# Shree Kala Trading — client
 
 Index for the frontend's project-level documentation. Each linked file covers
 one topic in more depth than belongs here. Start here, then follow a link.
