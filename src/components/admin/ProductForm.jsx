@@ -28,6 +28,11 @@ function toForm(product) {
             label: s.label,
             value: s.value,
         })),
+        productInfo: (product?.productInfo || []).map((p) => ({
+            id: p.id,
+            title: p.title,
+            text: p.text,
+        })),
         variants: (product?.variants || []).map((v) => ({
             size: text(v.size),
             color: text(v.color),
@@ -581,6 +586,71 @@ export default function ProductForm({
                                 </button>
                             </div>
                         </div>
+                    </div>
+                </Section>
+
+                <Section
+                    title="Product page info"
+                    hint="Expandable sections shown on this product's page. Leave empty to use the site-wide defaults (set under Home page content)."
+                >
+                    <div className="flex flex-col gap-3">
+                        {form.productInfo.map((item, i) => (
+                            <div
+                                key={i}
+                                className="flex flex-col gap-2 rounded-xl border border-slate-200 p-3"
+                            >
+                                <div className="flex items-end gap-2">
+                                    <Field label="Title" className="flex-1">
+                                        <input
+                                            className="input w-full"
+                                            value={item.title}
+                                            onChange={(e) =>
+                                                updateRow('productInfo', i, {
+                                                    title: e.target.value,
+                                                })
+                                            }
+                                            required
+                                        />
+                                    </Field>
+                                    <RemoveButton
+                                        label={`Remove info section ${i + 1}`}
+                                        onClick={() =>
+                                            removeRow('productInfo', i)
+                                        }
+                                    />
+                                </div>
+                                <Field label="Text">
+                                    <textarea
+                                        className="input"
+                                        rows={2}
+                                        value={item.text || ''}
+                                        onChange={(e) =>
+                                            updateRow('productInfo', i, {
+                                                text: e.target.value,
+                                            })
+                                        }
+                                    />
+                                </Field>
+                            </div>
+                        ))}
+                        <button
+                            type="button"
+                            className="btn secondary self-start"
+                            onClick={() =>
+                                set({
+                                    productInfo: [
+                                        ...form.productInfo,
+                                        {
+                                            id: `info-${Date.now()}`,
+                                            title: '',
+                                            text: '',
+                                        },
+                                    ],
+                                })
+                            }
+                        >
+                            <Plus size={16} /> Add section
+                        </button>
                     </div>
                 </Section>
             </div>

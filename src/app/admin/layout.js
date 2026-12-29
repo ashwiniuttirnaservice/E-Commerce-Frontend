@@ -52,10 +52,6 @@ const links = [
                 label: 'Hero banner slides',
             },
             {
-                href: '/admin/site-content/product-info',
-                label: 'Product page info',
-            },
-            {
                 href: '/admin/site-content/price-tiles',
                 label: 'Shop by price',
             },

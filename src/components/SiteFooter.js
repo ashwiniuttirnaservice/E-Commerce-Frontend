@@ -120,14 +120,6 @@ export default function SiteFooter() {
                             <MapPin size={14} className="mt-0.5 shrink-0" />
                             <span>{projectConfig.contact.address}</span>
                         </li>
-                        <li>
-                            <Link
-                                href="/admin/login"
-                                className="hover:text-brand-700"
-                            >
-                                Admin login
-                            </Link>
-                        </li>
                     </ul>
                 </div>
             </div>

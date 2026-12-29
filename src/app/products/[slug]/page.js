@@ -79,7 +79,7 @@ export default async function ProductDetailPage({ params }) {
             }),
             fetchOptional(
                 '/site-content',
-                { highlights: [], productInfo: [] },
+                { highlights: [] },
                 { next: { revalidate: 300 } },
             ),
         ]);
@@ -151,7 +151,7 @@ export default async function ProductDetailPage({ params }) {
                         <ProductDetails
                             product={product}
                             category={category}
-                            productInfo={siteContent.productInfo}
+                            productInfo={product.productInfo || []}
                         />
                     </div>
                 </div>
