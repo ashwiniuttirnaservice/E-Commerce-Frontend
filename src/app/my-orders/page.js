@@ -17,6 +17,9 @@ const STEPS = [
 ];
 const TERMINAL = ['cancelled', 'return_requested', 'returned'];
 
+const RECONCILE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+
+
 const PAYMENT_BANNERS = {
     success: {
         className: 'badge-green',
@@ -77,14 +80,45 @@ function MyOrdersPageInner() {
     const [orders, setOrders] = useState(null);
     const [error, setError] = useState('');
     const [retrying, setRetrying] = useState(null);
+    const [paymentFound, setPaymentFound] = useState(false);
 
-    function load() {
-        api.get('/orders/my')
-            .then(setOrders)
-            .catch((err) => setError(err.message));
+    async function load() {
+        try {
+            const list = await api.get('/orders/my');
+            setOrders(list);
+            return list;
+        } catch (err) {
+            setError(err.message);
+            return [];
+        }
     }
 
-    useEffect(load, []);
+    /** Payments can succeed without the result reaching us, so ask again. */
+    async function reconcileUnpaid(list) {
+        const unpaid = list.filter(
+            (o) =>
+                o.paymentMethod === 'online' &&
+                ['pending', 'failed'].includes(o.paymentStatus) &&
+                o.orderStatus === 'pending' &&
+                Date.now() - new Date(o.createdAt).getTime() <
+                    RECONCILE_WINDOW_MS,
+        );
+        const results = await Promise.allSettled(
+            unpaid.map((o) =>
+                api.post(`/payments/online/${o._id}/reconcile`, {}),
+            ),
+        );
+        if (results.some((r) => r.value?.paymentStatus === 'paid')) {
+            setPaymentFound(true);
+            load();
+        }
+    }
+
+    useEffect(() => {
+        load().then(reconcileUnpaid);
+        // Runs once when the page opens.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     async function cancel(id) {
         try {
@@ -107,10 +141,11 @@ function MyOrdersPageInner() {
         } catch (err) {
             setError(err.message);
             setRetrying(null);
+            load();
         }
     }
 
-    const banner = PAYMENT_BANNERS[paymentResult];
+    const banner = PAYMENT_BANNERS[paymentFound ? 'success' : paymentResult];
 
     return (
         <div>
@@ -222,7 +257,10 @@ function MyOrdersPageInner() {
 
                             <div className="mt-4 flex flex-wrap gap-2">
                                 {o.paymentMethod === 'online' &&
-                                    o.paymentStatus !== 'paid' && (
+                                    ['pending', 'failed'].includes(
+                                        o.paymentStatus,
+                                    ) &&
+                                    o.orderStatus !== 'cancelled' && (
                                         <button
                                             className="btn"
                                             onClick={() => retryPayment(o._id)}
