@@ -2,9 +2,16 @@
 @import '../styles/tailwind-theme.css';
 
 @layer base {
+    html {
+        /* Keeps anchor targets clear of the sticky header. */
+        scroll-padding-top: 7.5rem;
+    }
+
     body {
-        @apply m-0 bg-slate-50 text-slate-900 antialiased;
+        @apply m-0 bg-white text-slate-900 antialiased;
         font-family: var(--font-sans);
+        /* Stops .full-bleed sections (100vw) from adding a horizontal scrollbar. */
+        overflow-x: clip;
     }
 
     a {
@@ -27,7 +34,7 @@
 @layer components {
     /* Layout */
     .container {
-        @apply mx-auto max-w-6xl px-5;
+        @apply mx-auto max-w-7xl px-5;
     }
 
     .site-header {
@@ -36,10 +43,6 @@
 
     .site-header .container {
         @apply flex items-center justify-between gap-6;
-    }
-
-    .logo {
-        @apply bg-linear-to-r from-brand-600 to-brand-500 bg-clip-text font-display text-xl font-extrabold tracking-tight text-transparent;
     }
 
     .nav-links {
@@ -54,18 +57,6 @@
     .product-grid {
         @apply mt-6 grid gap-6;
         grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-    }
-
-    .product-card {
-        @apply block overflow-hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg;
-    }
-
-    .product-card img {
-        @apply aspect-square w-full rounded-xl bg-slate-100 object-cover transition duration-300 group-hover:scale-105;
-    }
-
-    .product-card h3 {
-        @apply mt-3 line-clamp-1 text-base font-semibold;
     }
 
     .price {
@@ -98,11 +89,15 @@
 
     /* Buttons */
     .btn {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border-0 bg-linear-to-r from-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-linear-to-r from-brand-600 to-brand-500 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:shadow-md hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
     }
 
     .btn.secondary {
-        @apply border border-slate-300 bg-white text-slate-700 shadow-none hover:bg-slate-50;
+        @apply border border-slate-300 bg-white bg-none text-slate-700 shadow-none hover:bg-slate-50;
+    }
+
+    .btn-outline {
+        @apply inline-flex items-center justify-center rounded-full border border-brand-500 bg-white px-7 py-2.5 text-sm font-medium uppercase text-brand-600 transition hover:bg-brand-600 hover:text-white;
     }
 
     .btn.accent {
@@ -115,17 +110,17 @@
 
     /* Admin table */
     .admin-table {
-        @apply mt-4 w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-sm shadow-sm;
+        @apply mt-4 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm shadow-sm;
         border-collapse: separate;
         border-spacing: 0;
     }
 
     .admin-table th {
-        @apply border-b border-slate-200 bg-slate-50 p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+        @apply border-b border-slate-200 bg-slate-50/80 p-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
     }
 
     .admin-table td {
-        @apply border-b border-slate-100 p-3 text-left text-slate-700;
+        @apply border-b border-slate-100 p-3.5 text-left text-slate-700;
     }
 
     .admin-table tr:last-child td {
@@ -133,7 +128,7 @@
     }
 
     .admin-table tr:hover td {
-        @apply bg-slate-50;
+        @apply bg-brand-50/40;
     }
 
     /* Admin layout */
@@ -142,19 +137,50 @@
     }
 
     .admin-sidebar {
-        @apply w-64 shrink-0 border-r border-slate-200 bg-white py-6 md:w-60;
+        @apply w-64 shrink-0 border-r border-slate-200 bg-white py-5 md:w-64;
     }
 
-    .admin-sidebar a {
-        @apply mx-3 mb-1 block rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700;
+    .admin-sidebar nav {
+        @apply flex flex-col gap-0.5 px-3;
     }
 
-    .admin-sidebar a.active {
-        @apply bg-brand-50 text-brand-700;
+    .admin-sidebar nav a {
+        @apply relative flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700;
+    }
+
+    .admin-sidebar nav a.active {
+        @apply bg-brand-50 font-semibold text-brand-700;
+    }
+
+    .admin-sidebar nav a.active::before {
+        content: '';
+        @apply absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-r-full bg-brand-600;
     }
 
     .admin-main {
-        @apply flex-1 overflow-x-auto px-8 py-8;
+        @apply min-w-0 flex-1 overflow-x-auto px-5 py-6 md:px-8 md:py-8;
+    }
+
+    /* Breaks a section out of the centred .container to span the full viewport width. */
+    .full-bleed {
+        width: 100vw;
+        margin-left: calc(50% - 50vw);
+    }
+
+    /* Soft white wavy stripes, layered over a pastel background colour. */
+    .wave-bg {
+        background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22 preserveAspectRatio=%22xMidYMid slice%22%3E%3Cg fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%22.32%22 stroke-width=%2230%22%3E%3Cpath d=%22M-190 320C-180 210 -70 230 -80 120S0 40 10 -20%22/%3E%3Cpath d=%22M-118 320C-108 210 2 230 -8 120S72 40 82 -20%22/%3E%3Cpath d=%22M-46 320C-36 210 74 230 64 120S144 40 154 -20%22/%3E%3Cpath d=%22M26 320C36 210 146 230 136 120S216 40 226 -20%22/%3E%3Cpath d=%22M98 320C108 210 218 230 208 120S288 40 298 -20%22/%3E%3Cpath d=%22M170 320C180 210 290 230 280 120S360 40 370 -20%22/%3E%3Cpath d=%22M242 320C252 210 362 230 352 120S432 40 442 -20%22/%3E%3Cpath d=%22M314 320C324 210 434 230 424 120S504 40 514 -20%22/%3E%3Cpath d=%22M386 320C396 210 506 230 496 120S576 40 586 -20%22/%3E%3C/g%3E%3C/svg%3E');
+        background-size: cover;
+        background-position: center;
+    }
+
+    /* Horizontal scrollers (rails, category strip) that hide the scrollbar. */
+    .no-scrollbar {
+        scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
     }
 
     /* Misc */
@@ -172,7 +198,11 @@
     }
 
     .stat-card {
-        @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+        @apply relative flex items-start justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md;
+    }
+
+    .stat-card .icon-chip {
+        @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl;
     }
 
     .stat-card .value {

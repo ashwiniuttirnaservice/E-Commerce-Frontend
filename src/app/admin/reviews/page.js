@@ -1,8 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Check, X } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { badgeClass } from '../../../lib/status';
+
+const actionBtn =
+    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-50';
+const approveBtn = `${actionBtn} bg-emerald-50 text-emerald-700 hover:bg-emerald-100`;
+const rejectBtn = `${actionBtn} bg-rose-50 text-rose-700 hover:bg-rose-100`;
 
 export default function AdminReviewsPage() {
     const [reviews, setReviews] = useState([]);
@@ -31,7 +37,7 @@ export default function AdminReviewsPage() {
                         <th>Rating</th>
                         <th>Comment</th>
                         <th>Status</th>
-                        <th></th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -49,22 +55,34 @@ export default function AdminReviewsPage() {
                                 </span>
                             </td>
                             <td>
-                                <div className="flex flex-wrap gap-2">
+                                <div className="flex flex-wrap justify-end gap-2">
                                     <button
-                                        className="btn secondary"
+                                        type="button"
+                                        className={approveBtn}
                                         onClick={() =>
                                             moderate(r._id, 'approved')
                                         }
+                                        disabled={
+                                            r.moderationStatus === 'approved'
+                                        }
+                                        aria-label="Approve review"
+                                        title="Approve"
                                     >
-                                        Approve
+                                        <Check size={16} />
                                     </button>
                                     <button
-                                        className="btn secondary"
+                                        type="button"
+                                        className={rejectBtn}
                                         onClick={() =>
                                             moderate(r._id, 'rejected')
                                         }
+                                        disabled={
+                                            r.moderationStatus === 'rejected'
+                                        }
+                                        aria-label="Reject review"
+                                        title="Reject"
                                     >
-                                        Reject
+                                        <X size={16} />
                                     </button>
                                 </div>
                             </td>

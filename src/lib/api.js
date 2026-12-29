@@ -18,7 +18,12 @@ async function request(path, { method = 'GET', body, cache } = {}) {
 
     if (!res.ok) {
         const message = (data && data.message) || res.statusText;
-        throw new Error(Array.isArray(message) ? message.join(', ') : message);
+        const error = new Error(
+            Array.isArray(message) ? message.join(', ') : message,
+        );
+        // Lets callers tell "please sign in" (401) apart from other failures.
+        error.status = res.status;
+        throw error;
     }
     return data;
 }

@@ -13,7 +13,9 @@ const INFO = [
     },
     {
         title: 'Call us',
-        value: projectConfig.contact.phone,
+        value: projectConfig.contact.phoneAlt
+            ? `${projectConfig.contact.phone} / ${projectConfig.contact.phoneAlt}`
+            : projectConfig.contact.phone,
         icon: Phone,
     },
     {

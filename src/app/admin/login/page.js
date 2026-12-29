@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api } from '../../../lib/api';
-import { projectConfig } from '../../../config/projectConfig';
+import { LogoFull } from '../../../components/Logo';
 
 export default function AdminLoginPage() {
     const router = useRouter();
@@ -28,9 +28,7 @@ export default function AdminLoginPage() {
     return (
         <div className="flex min-h-screen items-center justify-center bg-slate-50 px-5">
             <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-                <p className="logo text-center text-2xl">
-                    {projectConfig.logo.text}
-                </p>
+                <LogoFull className="mx-auto w-48" />
                 <h1 className="mt-4 text-center text-xl">Admin sign in</h1>
                 <form onSubmit={submit} className="mt-6">
                     <div className="form-field">

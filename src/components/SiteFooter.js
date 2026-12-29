@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { Mail, Phone, X } from 'lucide-react';
+import { Mail, MapPin, Phone, X } from 'lucide-react';
 import { FacebookIcon, InstagramIcon } from './icons/BrandIcons';
+import { LogoFull } from './Logo';
 import { projectConfig } from '../config/projectConfig';
 
 const footerShop = [
@@ -26,17 +27,17 @@ const socialLinks = [
 
 export default function SiteFooter() {
     return (
-        <footer className="mt-20 bg-slate-900 text-slate-300">
-            <div className="container grid grid-cols-2 gap-8 py-14 sm:grid-cols-4">
-                <div className="col-span-2 sm:col-span-1">
-                    <p className="bg-linear-to-r from-brand-400 to-brand-200 bg-clip-text font-display text-lg font-extrabold text-transparent">
-                        {projectConfig.footer.copyrightName}
-                    </p>
-                    <p className="mt-3 text-sm text-slate-400">
-                        {projectConfig.footer.taglineShort}
-                    </p>
+        <footer className="wave-bg bg-brand-50 text-slate-700">
+            <div className="container pt-12">
+                <div className="flex flex-wrap items-center justify-between gap-6 border-b border-brand-200 pb-8">
+                    <div className="flex flex-wrap items-center gap-5">
+                        <LogoFull className="w-40" />
+                        <p className="max-w-md text-sm">
+                            {projectConfig.footer.taglineShort}
+                        </p>
+                    </div>
                     {socialLinks.length > 0 && (
-                        <div className="mt-4 flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                             {socialLinks.map((s) => (
                                 <a
                                     key={s.key}
@@ -44,7 +45,7 @@ export default function SiteFooter() {
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     aria-label={s.label}
-                                    className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 text-slate-400 transition hover:border-brand-400 hover:text-brand-300"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-white transition hover:bg-brand-700"
                                 >
                                     <s.icon size={16} />
                                 </a>
@@ -52,9 +53,10 @@ export default function SiteFooter() {
                         </div>
                     )}
                 </div>
-
+            </div>
+            <div className="container grid grid-cols-2 gap-8 py-10 sm:grid-cols-3">
                 <div>
-                    <h4 className="font-display text-sm font-semibold uppercase tracking-wide text-white">
+                    <h4 className="text-sm font-semibold text-slate-900">
                         Shop
                     </h4>
                     <ul className="mt-4 flex flex-col gap-2 text-sm">
@@ -62,7 +64,7 @@ export default function SiteFooter() {
                             <li key={l.label}>
                                 <Link
                                     href={l.href}
-                                    className="text-slate-400 hover:text-brand-300"
+                                    className="hover:text-brand-700"
                                 >
                                     {l.label}
                                 </Link>
@@ -72,7 +74,7 @@ export default function SiteFooter() {
                 </div>
 
                 <div>
-                    <h4 className="font-display text-sm font-semibold uppercase tracking-wide text-white">
+                    <h4 className="text-sm font-semibold text-slate-900">
                         Support
                     </h4>
                     <ul className="mt-4 flex flex-col gap-2 text-sm">
@@ -80,7 +82,7 @@ export default function SiteFooter() {
                             <li key={i}>
                                 <Link
                                     href={l.href}
-                                    className="text-slate-400 hover:text-brand-300"
+                                    className="hover:text-brand-700"
                                 >
                                     {l.label}
                                 </Link>
@@ -90,14 +92,14 @@ export default function SiteFooter() {
                 </div>
 
                 <div>
-                    <h4 className="font-display text-sm font-semibold uppercase tracking-wide text-white">
+                    <h4 className="text-sm font-semibold text-slate-900">
                         Get in touch
                     </h4>
-                    <ul className="mt-4 flex flex-col gap-2 text-sm text-slate-400">
+                    <ul className="mt-4 flex flex-col gap-2 text-sm">
                         <li>
                             <a
                                 href={`mailto:${projectConfig.contact.email}`}
-                                className="flex items-center gap-2 hover:text-brand-300"
+                                className="flex items-center gap-2 hover:text-brand-700"
                             >
                                 <Mail size={14} />
                                 {projectConfig.contact.email}
@@ -106,26 +108,24 @@ export default function SiteFooter() {
                         <li>
                             <a
                                 href={`tel:${projectConfig.contact.phone}`}
-                                className="flex items-center gap-2 hover:text-brand-300"
+                                className="flex items-center gap-2 hover:text-brand-700"
                             >
                                 <Phone size={14} />
                                 {projectConfig.contact.phone}
+                                {projectConfig.contact.phoneAlt &&
+                                    ` / ${projectConfig.contact.phoneAlt}`}
                             </a>
                         </li>
-                        <li>
-                            <Link
-                                href="/admin/login"
-                                className="hover:text-accent-300"
-                            >
-                                Admin login
-                            </Link>
+                        <li className="flex items-start gap-2">
+                            <MapPin size={14} className="mt-0.5 shrink-0" />
+                            <span>{projectConfig.contact.address}</span>
                         </li>
                     </ul>
                 </div>
             </div>
 
-            <div className="border-t border-slate-800">
-                <div className="container flex flex-col gap-2 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+            <div className="border-t border-brand-200">
+                <div className="container flex flex-col gap-2 py-5 text-xs sm:flex-row sm:items-center sm:justify-between">
                     <p>
                         ©{' '}
                         <span suppressHydrationWarning>
