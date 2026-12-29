@@ -4,10 +4,11 @@ Back to [PROJECT.md](../PROJECT.md).
 
 ## Layout (`src/components/`)
 
-| File            | What it is                                                                                                                                                             |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SiteHeader.js` | Sticky top nav — logo, search, cart/account links, mobile menu. Client component (uses `usePathname`/`useRouter`/state).                                               |
-| `SiteFooter.js` | Dark footer — brand/tagline, social links (from `projectConfig.social`), Shop/Support link columns, contact info (`mailto:`/`tel:` links with icons), copyright strip. |
+| File                | What it is                                                                                                                                                                                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SiteHeader.js`     | Sticky top nav — logo, search, cart/account links, mobile menu. Client component (uses `usePathname`/`useRouter`/state).                                                                                                     |
+| `SiteFooter.js`     | Dark footer — brand/tagline, social links (from `projectConfig.social`), Shop/Support link columns, contact info (`mailto:`/`tel:` links with icons), copyright strip.                                                       |
+| `BirthdayPopup.jsx` | Birthday greeting shown for 5 seconds on each page load of the store (not admin). Name, message and duration are constants at the top of the file; photo is `src/assets/birthday-photo.webp`. Rendered by `StoreChrome.jsx`. |
 
 ## Brand icons (`src/components/icons/BrandIcons.js`)
 
