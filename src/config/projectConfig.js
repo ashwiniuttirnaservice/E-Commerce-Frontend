@@ -25,8 +25,10 @@ export const projectConfig = {
 
     contact: {
         email: 'support@example.com',
-        phone: '+91-00000-00000',
-        address: 'Pune, Maharashtra, India',
+        phone: '9370919162',
+        phoneAlt: '9890211843',
+        address:
+            'Shop No-8054, Roongtha Shopping Hub, Kamod Nagar, Nashik - 422009',
     },
 
     social: {

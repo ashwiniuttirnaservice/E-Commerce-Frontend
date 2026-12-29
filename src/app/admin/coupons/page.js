@@ -1,8 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
 import { api } from '../../../lib/api';
+import { badgeClass } from '../../../lib/status';
+
+const actionBtn =
+    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-50';
+const toggleBtn = `${actionBtn} bg-amber-50 text-amber-700 hover:bg-amber-100`;
+const deleteBtn = `${actionBtn} bg-rose-50 text-rose-700 hover:bg-rose-100`;
 
 const empty = {
     code: '',
@@ -41,6 +47,13 @@ export default function AdminCouponsPage() {
         } catch (err) {
             setError(err.message);
         }
+    }
+
+    async function toggleStatus(c) {
+        await api.patch(`/admin/coupons/${c._id}`, {
+            status: c.status === 'active' ? 'inactive' : 'active',
+        });
+        load();
     }
 
     async function remove(id) {
@@ -136,7 +149,8 @@ export default function AdminCouponsPage() {
                         <th>Value</th>
                         <th>Valid</th>
                         <th>Used</th>
-                        <th></th>
+                        <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -158,13 +172,43 @@ export default function AdminCouponsPage() {
                                 {c.usageLimit ? ` / ${c.usageLimit}` : ''}
                             </td>
                             <td>
-                                <button
-                                    className="btn secondary flex items-center gap-1.5"
-                                    onClick={() => remove(c._id)}
-                                >
-                                    <Trash2 size={14} />
-                                    Delete
-                                </button>
+                                <span className={badgeClass(c.status)}>
+                                    {c.status}
+                                </span>
+                            </td>
+                            <td>
+                                <div className="flex flex-wrap justify-end gap-2">
+                                    <button
+                                        type="button"
+                                        className={toggleBtn}
+                                        onClick={() => toggleStatus(c)}
+                                        aria-label={
+                                            c.status === 'active'
+                                                ? `Deactivate ${c.code}`
+                                                : `Activate ${c.code}`
+                                        }
+                                        title={
+                                            c.status === 'active'
+                                                ? 'Deactivate'
+                                                : 'Activate'
+                                        }
+                                    >
+                                        {c.status === 'active' ? (
+                                            <EyeOff size={16} />
+                                        ) : (
+                                            <Eye size={16} />
+                                        )}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={deleteBtn}
+                                        onClick={() => remove(c._id)}
+                                        aria-label={`Delete ${c.code}`}
+                                        title="Delete"
+                                    >
+                                        <Trash2 size={16} />
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     ))}

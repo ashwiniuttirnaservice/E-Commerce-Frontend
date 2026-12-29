@@ -41,9 +41,13 @@ async function fetchNavData(path, fallback) {
 }
 
 export default async function RootLayout({ children }) {
-    const [categories, productPage] = await Promise.all([
+    const [categories, productPage, siteContent] = await Promise.all([
         fetchNavData('/categories', []),
         fetchNavData('/products?limit=100&sort=-createdAt', { items: [] }),
+        fetchNavData('/site-content', {
+            announcements: [],
+            priceTiles: [],
+        }),
     ]);
     const brands = [
         ...new Set(productPage.items.map((p) => p.brand).filter(Boolean)),
@@ -58,7 +62,12 @@ export default async function RootLayout({ children }) {
                 <Toaster position="top-right" />
                 <StoreChrome
                     header={
-                        <SiteHeader categories={categories} brands={brands} />
+                        <SiteHeader
+                            categories={categories}
+                            brands={brands}
+                            announcements={siteContent.announcements}
+                            priceTiles={siteContent.priceTiles}
+                        />
                     }
                     footer={<SiteFooter />}
                 >

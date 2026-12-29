@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Mail, Phone, X } from 'lucide-react';
+import { Mail, MapPin, Phone, X } from 'lucide-react';
 import { FacebookIcon, InstagramIcon } from './icons/BrandIcons';
 import { LogoFull } from './Logo';
 import { projectConfig } from '../config/projectConfig';
@@ -112,7 +112,13 @@ export default function SiteFooter() {
                             >
                                 <Phone size={14} />
                                 {projectConfig.contact.phone}
+                                {projectConfig.contact.phoneAlt &&
+                                    ` / ${projectConfig.contact.phoneAlt}`}
                             </a>
+                        </li>
+                        <li className="flex items-start gap-2">
+                            <MapPin size={14} className="mt-0.5 shrink-0" />
+                            <span>{projectConfig.contact.address}</span>
                         </li>
                         <li>
                             <Link

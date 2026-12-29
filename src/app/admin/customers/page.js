@@ -5,6 +5,11 @@ import { Lock, Unlock } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { badgeClass } from '../../../lib/status';
 
+const actionBtn =
+    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-50';
+const blockBtn = `${actionBtn} bg-rose-50 text-rose-700 hover:bg-rose-100`;
+const unblockBtn = `${actionBtn} bg-emerald-50 text-emerald-700 hover:bg-emerald-100`;
+
 export default function AdminCustomersPage() {
     const [customers, setCustomers] = useState([]);
     const [error, setError] = useState('');
@@ -34,7 +39,7 @@ export default function AdminCustomersPage() {
                         <th>Name</th>
                         <th>Email</th>
                         <th>Status</th>
-                        <th></th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -48,19 +53,33 @@ export default function AdminCustomersPage() {
                                 </span>
                             </td>
                             <td>
-                                <button
-                                    className="btn secondary flex items-center gap-1.5"
-                                    onClick={() => toggleBlock(c)}
-                                >
-                                    {c.status === 'active' ? (
-                                        <Lock size={14} />
-                                    ) : (
-                                        <Unlock size={14} />
-                                    )}
-                                    {c.status === 'active'
-                                        ? 'Block'
-                                        : 'Unblock'}
-                                </button>
+                                <div className="flex w-max justify-end">
+                                    <button
+                                        type="button"
+                                        className={
+                                            c.status === 'active'
+                                                ? blockBtn
+                                                : unblockBtn
+                                        }
+                                        onClick={() => toggleBlock(c)}
+                                        aria-label={
+                                            c.status === 'active'
+                                                ? `Block ${c.name}`
+                                                : `Unblock ${c.name}`
+                                        }
+                                        title={
+                                            c.status === 'active'
+                                                ? 'Block'
+                                                : 'Unblock'
+                                        }
+                                    >
+                                        {c.status === 'active' ? (
+                                            <Lock size={16} />
+                                        ) : (
+                                            <Unlock size={16} />
+                                        )}
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     ))}

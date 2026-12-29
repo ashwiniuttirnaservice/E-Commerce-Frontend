@@ -1,5 +1,4 @@
 import { Check } from 'lucide-react';
-import { homeContent } from '../../config/homeContent';
 import Accordion from '../ui/accordion/Accordion';
 import AccordionBody from '../ui/accordion/AccordionBody';
 import AccordionHeader from '../ui/accordion/AccordionHeader';
@@ -11,7 +10,11 @@ const unique = (values) => [...new Set(values.filter(Boolean))];
  * Facts shown under the buy box: highlights and specifications entered by
  * the admin, plus rows every product has (brand, category, SKU).
  */
-export default function ProductDetails({ product, category }) {
+export default function ProductDetails({
+    product,
+    category,
+    productInfo = [],
+}) {
     const highlights = product.highlights || [];
     const variants = product.variants || [];
     const rows = [
@@ -78,7 +81,7 @@ export default function ProductDetails({ product, category }) {
             </section>
 
             <Accordion className="mt-4">
-                {homeContent.productInfo.map((item) => (
+                {productInfo.map((item) => (
                     <AccordionItem key={item.id} id={item.id}>
                         <AccordionHeader className="cursor-pointer">
                             {item.title}

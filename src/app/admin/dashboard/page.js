@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AlertTriangle, IndianRupee, ShoppingBag, Users } from 'lucide-react';
 import { api } from '../../../lib/api';
 import { badgeClass } from '../../../lib/status';
 
@@ -22,23 +23,45 @@ export default function AdminDashboardPage() {
             <h1>Dashboard</h1>
             <div className="stat-cards">
                 <div className="stat-card">
-                    <div className="text-sm text-slate-500">Revenue</div>
-                    <div className="value">₹{summary.revenue}</div>
-                </div>
-                <div className="stat-card">
-                    <div className="text-sm text-slate-500">Orders</div>
-                    <div className="value">{summary.orderCount}</div>
-                </div>
-                <div className="stat-card">
-                    <div className="text-sm text-slate-500">Customers</div>
-                    <div className="value">{summary.customerCount}</div>
-                </div>
-                <div className="stat-card">
-                    <div className="text-sm text-slate-500">
-                        Low stock items
+                    <div>
+                        <div className="text-sm text-slate-500">Revenue</div>
+                        <div className="value">₹{summary.revenue}</div>
                     </div>
-                    <div className="value text-amber-600">
-                        {summary.lowStockCount}
+                    <div className="icon-chip bg-emerald-50 text-emerald-600">
+                        <IndianRupee size={20} />
+                    </div>
+                </div>
+                <div className="stat-card">
+                    <div>
+                        <div className="text-sm text-slate-500">Orders</div>
+                        <div className="value">{summary.orderCount}</div>
+                    </div>
+                    <div className="icon-chip bg-brand-50 text-brand-600">
+                        <ShoppingBag size={20} />
+                    </div>
+                </div>
+                <div className="stat-card">
+                    <div>
+                        <div className="text-sm text-slate-500">
+                            Customers
+                        </div>
+                        <div className="value">{summary.customerCount}</div>
+                    </div>
+                    <div className="icon-chip bg-sky-50 text-sky-600">
+                        <Users size={20} />
+                    </div>
+                </div>
+                <div className="stat-card">
+                    <div>
+                        <div className="text-sm text-slate-500">
+                            Low stock items
+                        </div>
+                        <div className="value text-amber-600">
+                            {summary.lowStockCount}
+                        </div>
+                    </div>
+                    <div className="icon-chip bg-amber-50 text-amber-600">
+                        <AlertTriangle size={20} />
                     </div>
                 </div>
             </div>

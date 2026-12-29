@@ -19,8 +19,12 @@ import { badgeClass } from '../../../lib/status';
 
 const LOW_STOCK_THRESHOLD = 5;
 
-const iconButton =
-    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50';
+const actionBtn =
+    'flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition disabled:cursor-not-allowed disabled:opacity-50';
+const editBtn = `${actionBtn} bg-blue-50 text-blue-700 hover:bg-blue-100`;
+const toggleBtn = `${actionBtn} bg-amber-50 text-amber-700 hover:bg-amber-100`;
+const viewBtn = `${actionBtn} bg-emerald-50 text-emerald-700 hover:bg-emerald-100`;
+const deleteBtn = `${actionBtn} bg-rose-50 text-rose-700 hover:bg-rose-100`;
 
 function StockCell({ stock }) {
     if (stock <= 0) {
@@ -236,9 +240,7 @@ export default function AdminProductsPage() {
                             <th className="max-lg:hidden">Price</th>
                             <th className="max-lg:hidden">Stock</th>
                             <th className="max-lg:hidden">Status</th>
-                            <th>
-                                <span className="sr-only">Actions</span>
-                            </th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -310,10 +312,10 @@ export default function AdminProductsPage() {
                                     </span>
                                 </td>
                                 <td>
-                                    <div className="grid w-max grid-cols-2 justify-end lg:ml-auto lg:flex">
+                                    <div className="flex flex-wrap justify-end gap-2">
                                         <button
                                             type="button"
-                                            className={iconButton}
+                                            className={editBtn}
                                             onClick={() => setEditing(p)}
                                             aria-label={`Edit ${p.name}`}
                                             title="Edit"
@@ -322,7 +324,7 @@ export default function AdminProductsPage() {
                                         </button>
                                         <button
                                             type="button"
-                                            className={iconButton}
+                                            className={toggleBtn}
                                             onClick={() => togglePublished(p)}
                                             disabled={busy}
                                             aria-label={
@@ -347,7 +349,7 @@ export default function AdminProductsPage() {
                                                 href={`/products/${p.slug}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className={iconButton}
+                                                className={viewBtn}
                                                 aria-label={`View ${p.name} in the store`}
                                                 title="View in store"
                                             >
@@ -356,7 +358,7 @@ export default function AdminProductsPage() {
                                         )}
                                         <button
                                             type="button"
-                                            className={iconButton}
+                                            className={deleteBtn}
                                             onClick={() => setDeleting(p)}
                                             aria-label={`Delete ${p.name}`}
                                             title="Delete"

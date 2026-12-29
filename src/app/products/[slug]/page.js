@@ -60,23 +60,29 @@ export default async function ProductDetailPage({ params }) {
     const product = await getProduct(decodeSlug((await params).slug));
     if (!product) notFound();
 
-    const [categories, categoryPage, recentPage, reviews] = await Promise.all([
-        fetchOptional('/categories', [], { next: { revalidate: 300 } }),
-        fetchOptional(
-            // One extra, because the current product may be in the results.
-            `/products?category=${product.categoryId}&limit=${RELATED_SIZE + 1}`,
-            { items: [] },
-            { next: { revalidate: 60 } },
-        ),
-        fetchOptional(
-            `/products?limit=${RELATED_SIZE + 1}`,
-            { items: [] },
-            { next: { revalidate: 60 } },
-        ),
-        fetchOptional(`/products/${product._id}/reviews`, [], {
-            cache: 'no-store',
-        }),
-    ]);
+    const [categories, categoryPage, recentPage, reviews, siteContent] =
+        await Promise.all([
+            fetchOptional('/categories', [], { next: { revalidate: 300 } }),
+            fetchOptional(
+                // One extra, because the current product may be in the results.
+                `/products?category=${product.categoryId}&limit=${RELATED_SIZE + 1}`,
+                { items: [] },
+                { next: { revalidate: 60 } },
+            ),
+            fetchOptional(
+                `/products?limit=${RELATED_SIZE + 1}`,
+                { items: [] },
+                { next: { revalidate: 60 } },
+            ),
+            fetchOptional(`/products/${product._id}/reviews`, [], {
+                cache: 'no-store',
+            }),
+            fetchOptional(
+                '/site-content',
+                { highlights: [], productInfo: [] },
+                { next: { revalidate: 300 } },
+            ),
+        ]);
 
     const category = categories.find((c) => c._id === product.categoryId);
     // Same category first, topped up with the newest products so that small
@@ -140,8 +146,13 @@ export default async function ProductDetailPage({ params }) {
                             key={`buy-${product._id}`}
                             product={product}
                             reviews={reviews}
+                            highlights={siteContent.highlights}
                         />
-                        <ProductDetails product={product} category={category} />
+                        <ProductDetails
+                            product={product}
+                            category={category}
+                            productInfo={siteContent.productInfo}
+                        />
                     </div>
                 </div>
 

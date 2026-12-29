@@ -22,6 +22,7 @@ export default function CheckoutPage() {
     const [newAddress, setNewAddress] = useState(emptyAddress);
     const [couponCode, setCouponCode] = useState('');
     const [discount, setDiscount] = useState(0);
+    const [availableCoupons, setAvailableCoupons] = useState([]);
     const [paymentMethod, setPaymentMethod] = useState('cod');
     const [error, setError] = useState('');
     const [placing, setPlacing] = useState(false);
@@ -35,6 +36,9 @@ export default function CheckoutPage() {
                 setAddresses(list);
                 if (list.length) setAddressId(list[0]._id);
             })
+            .catch(() => {});
+        api.get('/coupons/active')
+            .then(setAvailableCoupons)
             .catch(() => {});
     }, []);
 
@@ -212,6 +216,41 @@ export default function CheckoutPage() {
 
                 <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                     <h3>Coupon</h3>
+                    {availableCoupons.length > 0 && (
+                        <div className="mt-3 flex flex-col gap-2">
+                            {availableCoupons.map((c) => (
+                                <button
+                                    key={c._id}
+                                    type="button"
+                                    onClick={() => setCouponCode(c.code)}
+                                    className={`flex items-center justify-between rounded-lg border p-3 text-left text-sm transition ${
+                                        couponCode === c.code
+                                            ? 'border-brand-500 bg-brand-50'
+                                            : 'border-slate-200 hover:bg-slate-50'
+                                    }`}
+                                >
+                                    <span>
+                                        <span className="font-semibold">
+                                            {c.code}
+                                        </span>{' '}
+                                        —{' '}
+                                        {c.discountType === 'percentage'
+                                            ? `${c.discountValue}% off`
+                                            : `₹${c.discountValue} off`}
+                                        {c.minOrderAmount > 0
+                                            ? ` on orders over ₹${c.minOrderAmount}`
+                                            : ''}
+                                    </span>
+                                    <span className="text-xs text-slate-400">
+                                        Valid till{' '}
+                                        {new Date(
+                                            c.endDate,
+                                        ).toLocaleDateString()}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    )}
                     <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                         <input
                             className="input flex-1"

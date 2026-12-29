@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Minus, Plus, ShoppingCart } from 'lucide-react';
-import { homeContent } from '../../config/homeContent';
 import { api } from '../../lib/api';
 import { discountPercent, effectivePrice, formatPrice } from '../../lib/format';
 import { notifyStoreChanged } from '../../lib/storeEvents';
+import { HIGHLIGHT_ICONS } from '../../lib/highlightIcons';
 import DiscountTag from '../DiscountTag';
 import StarRating from './StarRating';
 
@@ -24,7 +24,7 @@ const variantLabel = (v) =>
     [v.size, v.color].filter(Boolean).join(' / ') || v.sku;
 
 /** Product name, price, options and add-to-cart controls. */
-export default function ProductBuyBox({ product, reviews }) {
+export default function ProductBuyBox({ product, reviews, highlights = [] }) {
     const variants = product.variants || [];
     const [variantSku, setVariantSku] = useState(
         () =>
@@ -262,13 +262,17 @@ export default function ProductBuyBox({ product, reviews }) {
             </div>
 
             <ul className="mt-8 grid grid-cols-1 gap-4 border-t border-slate-200 pt-6 min-[420px]:grid-cols-2">
-                {homeContent.highlights.map((h) => (
+                {highlights.map((h) => {
+                    const Icon = HIGHLIGHT_ICONS[h.icon];
+                    return (
                     <li key={h.title} className="flex items-center gap-3">
-                        <h.icon
-                            size={22}
-                            strokeWidth={1.5}
-                            className="shrink-0 text-brand-600"
-                        />
+                        {Icon && (
+                            <Icon
+                                size={22}
+                                strokeWidth={1.5}
+                                className="shrink-0 text-brand-600"
+                            />
+                        )}
                         <div>
                             <p className="text-sm font-semibold leading-tight text-slate-900">
                                 {h.title}
@@ -276,7 +280,8 @@ export default function ProductBuyBox({ product, reviews }) {
                             <p className="text-xs text-slate-500">{h.desc}</p>
                         </div>
                     </li>
-                ))}
+                    );
+                })}
             </ul>
         </div>
     );

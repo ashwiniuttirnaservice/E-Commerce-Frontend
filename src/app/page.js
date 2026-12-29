@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { PackageSearch } from 'lucide-react';
-import { homeContent } from '../config/homeContent';
 import { projectConfig } from '../config/projectConfig';
 import { discountPercent, effectivePrice, formatPrice } from '../lib/format';
 import HeroCarousel from '../components/home/HeroCarousel';
@@ -18,6 +17,14 @@ const BACKEND = process.env.BACKEND_URL || 'http://localhost:4000';
 export const revalidate = 60;
 
 const RAIL_SIZE = 12;
+
+/** Used only if the site-content API is unreachable. */
+const FALLBACK_SITE_CONTENT = {
+    heroSlides: [],
+    highlights: [],
+    priceTiles: [499, 999, 1999, 4999],
+    budgetRail: { maxPrice: 999 },
+};
 
 async function fetchJson(path, fallback) {
     try {
@@ -45,7 +52,7 @@ const lowestPrice = (products) =>
  * The products API caps `limit` at 100, so with a larger catalog the
  * sections draw from the 100 most recent products.
  */
-function buildSections(products, categories) {
+function buildSections(products, categories, maxPrice) {
     const inStock = products.filter((p) => p.stock > 0);
 
     const deals = inStock
@@ -55,7 +62,6 @@ function buildSections(products, categories) {
 
     const newArrivals = products.slice(0, RAIL_SIZE);
 
-    const { maxPrice } = homeContent.budgetRail;
     const budget = inStock
         .filter((p) => effectivePrice(p) <= maxPrice)
         .sort((a, b) => effectivePrice(a) - effectivePrice(b))
@@ -70,9 +76,8 @@ function buildSections(products, categories) {
         }))
         .filter((group) => group.products.length > 0);
 
-    // Four cards fill one row: up to three categories plus "Deals".
+    // All categories with products, plus "Deals" — the row scrolls horizontally.
     const showcase = byCategory
-        .slice(0, deals.length ? 3 : 4)
         .map(({ category, products: items }) => ({
             title: category.name,
             href: `/products?category=${category._id}`,
@@ -131,8 +136,8 @@ function buildSections(products, categories) {
 }
 
 /** Hero slides, filled with real photos when they name a `productSource`. */
-function buildSlides(sources) {
-    return homeContent.heroSlides.map((slide) => {
+function buildSlides(heroSlides, sources) {
+    return heroSlides.map((slide) => {
         const items = sources[slide.productSource];
         return items?.length
             ? { ...slide, images: firstImages(items, 2) }
@@ -141,14 +146,18 @@ function buildSlides(sources) {
 }
 
 export default async function HomePage() {
-    const [productPage, categories] = await Promise.all([
+    const [productPage, categories, siteContent] = await Promise.all([
         fetchJson('/products?limit=100&sort=-createdAt', { items: [] }),
         fetchJson('/categories', []),
+        fetchJson('/site-content', FALLBACK_SITE_CONTENT),
     ]);
     const products = productPage.items || [];
     const { deals, newArrivals, showcase, tabs, banners, brands } =
-        buildSections(products, categories);
-    const slides = buildSlides({ deals, 'new-arrivals': newArrivals });
+        buildSections(products, categories, siteContent.budgetRail.maxPrice);
+    const slides = buildSlides(siteContent.heroSlides, {
+        deals,
+        'new-arrivals': newArrivals,
+    });
     const sectionClass = 'mx-auto w-full max-w-7xl px-4 sm:px-5';
 
     return (
@@ -186,12 +195,12 @@ export default async function HomePage() {
                             <BrandSpotlight brands={brands} />
                         </div>
                         <div className={sectionClass}>
-                            <ShopByPrice prices={homeContent.priceTiles} />
+                            <ShopByPrice prices={siteContent.priceTiles} />
                         </div>
                     </>
                 )}
 
-                <TrustBadges badges={homeContent.highlights} />
+                <TrustBadges badges={siteContent.highlights} />
             </div>
         </div>
     );

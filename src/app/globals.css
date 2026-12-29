@@ -110,17 +110,17 @@
 
     /* Admin table */
     .admin-table {
-        @apply mt-4 w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-sm shadow-sm;
+        @apply mt-4 w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm shadow-sm;
         border-collapse: separate;
         border-spacing: 0;
     }
 
     .admin-table th {
-        @apply border-b border-slate-200 bg-slate-50 p-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
+        @apply border-b border-slate-200 bg-slate-50/80 p-3.5 text-left text-xs font-semibold uppercase tracking-wide text-slate-500;
     }
 
     .admin-table td {
-        @apply border-b border-slate-100 p-3 text-left text-slate-700;
+        @apply border-b border-slate-100 p-3.5 text-left text-slate-700;
     }
 
     .admin-table tr:last-child td {
@@ -128,7 +128,7 @@
     }
 
     .admin-table tr:hover td {
-        @apply bg-slate-50;
+        @apply bg-brand-50/40;
     }
 
     /* Admin layout */
@@ -137,15 +137,24 @@
     }
 
     .admin-sidebar {
-        @apply w-64 shrink-0 border-r border-slate-200 bg-white py-6 md:w-60;
+        @apply w-64 shrink-0 border-r border-slate-200 bg-white py-5 md:w-64;
+    }
+
+    .admin-sidebar nav {
+        @apply flex flex-col gap-0.5 px-3;
     }
 
     .admin-sidebar nav a {
-        @apply mx-3 mb-1 block rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700;
+        @apply relative flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-700;
     }
 
     .admin-sidebar nav a.active {
-        @apply bg-brand-50 text-brand-700;
+        @apply bg-brand-50 font-semibold text-brand-700;
+    }
+
+    .admin-sidebar nav a.active::before {
+        content: '';
+        @apply absolute top-1/2 left-0 h-5 w-1 -translate-y-1/2 rounded-r-full bg-brand-600;
     }
 
     .admin-main {
@@ -189,7 +198,11 @@
     }
 
     .stat-card {
-        @apply rounded-2xl border border-slate-200 bg-white p-5 shadow-sm;
+        @apply relative flex items-start justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md;
+    }
+
+    .stat-card .icon-chip {
+        @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-xl;
     }
 
     .stat-card .value {

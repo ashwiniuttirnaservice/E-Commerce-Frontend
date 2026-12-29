@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { projectConfig } from '../../config/projectConfig';
+import { HIGHLIGHT_ICONS } from '../../lib/highlightIcons';
 
 /** Full-width peach band: store promise, service badges and an About link. */
 export default function TrustBadges({ badges }) {
@@ -14,16 +15,20 @@ export default function TrustBadges({ badges }) {
                     Why shop with {projectConfig.name}
                 </h2>
                 <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-                    {badges.map((b) => (
+                    {badges.map((b) => {
+                        const Icon = HIGHLIGHT_ICONS[b.icon];
+                        return (
                         <li
                             key={b.title}
                             className="flex flex-col items-center rounded-2xl bg-white/70 px-3 py-6"
                         >
-                            <b.icon
-                                size={34}
-                                strokeWidth={1.5}
-                                className="text-accent-700"
-                            />
+                            {Icon && (
+                                <Icon
+                                    size={34}
+                                    strokeWidth={1.5}
+                                    className="text-accent-700"
+                                />
+                            )}
                             <p className="mt-3 text-sm font-semibold text-slate-900 sm:text-base">
                                 {b.title}
                             </p>
@@ -31,7 +36,8 @@ export default function TrustBadges({ badges }) {
                                 {b.desc}
                             </p>
                         </li>
-                    ))}
+                        );
+                    })}
                 </ul>
                 <Link
                     href="/about"
