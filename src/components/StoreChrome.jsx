@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import BirthdayPopup from './BirthdayPopup';
 
 /** Wraps shop pages in the store header and footer; admin pages have their own layout. */
 export default function StoreChrome({ header, footer, children }) {
@@ -16,6 +17,7 @@ export default function StoreChrome({ header, footer, children }) {
                 {children}
             </main>
             {footer}
+            <BirthdayPopup />
         </>
     );
 }
