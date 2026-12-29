@@ -9,7 +9,7 @@ import ProductReviews from '../../../components/product/ProductReviews';
 import ProductRail from '../../../components/home/ProductRail';
 import { projectConfig } from '../../../config/projectConfig';
 
-const BACKEND = process.env.BACKEND_URL || 'http://localhost:4000';
+const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL;
 const RELATED_SIZE = 12;
 
 /** Fetched fresh on every request because price and stock must be current. */

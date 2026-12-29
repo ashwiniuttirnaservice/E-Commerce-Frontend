@@ -11,7 +11,7 @@ import BrandSpotlight from '../components/home/BrandSpotlight';
 import DealsBand from '../components/home/DealsBand';
 import ProductTabs from '../components/home/ProductTabs';
 
-const BACKEND = process.env.BACKEND_URL || 'http://localhost:4000';
+const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 // Rebuild the page at most once a minute instead of on every request.
 export const revalidate = 60;
