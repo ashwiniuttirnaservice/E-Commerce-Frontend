@@ -25,7 +25,7 @@ export const metadata = {
     description: projectConfig.description,
 };
 
-const BACKEND = process.env.BACKEND_URL || 'http://localhost:4000';
+const BACKEND = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 /** Data for the header menus; cached for 5 minutes. */
 async function fetchNavData(path, fallback) {

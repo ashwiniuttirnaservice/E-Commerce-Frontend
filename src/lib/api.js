@@ -1,9 +1,13 @@
 /**
- * Thin fetch wrapper. All calls go to /api/* which next.config.js rewrites to the
- * NestJS backend, so the auth cookie stays same-origin from the browser's point of view.
+ * Thin fetch wrapper. Calls go straight to the NestJS backend on its own
+ * subdomain (NEXT_PUBLIC_BACKEND_URL). It's same-site (shares the registrable
+ * domain with the frontend), so the auth cookie is still sent — it just isn't
+ * same-origin, which is why every request needs credentials: 'include'.
  */
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+
 async function request(path, { method = 'GET', body, cache } = {}) {
-    const res = await fetch(`/api${path}`, {
+    const res = await fetch(`${BACKEND_URL}/api${path}`, {
         method,
         cache,
         credentials: 'include',
@@ -32,7 +36,7 @@ async function upload(path, file) {
     const formData = new FormData();
     formData.append('file', file);
 
-    const res = await fetch(`/api${path}`, {
+    const res = await fetch(`${BACKEND_URL}/api${path}`, {
         method: 'POST',
         credentials: 'include',
         body: formData,
