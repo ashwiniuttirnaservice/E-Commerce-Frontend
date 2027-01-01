@@ -1,9 +1,6 @@
 @import 'tailwindcss';
 @import '../styles/tailwind-theme.css';
 
-/* Low-height screens, such as a phone held sideways. */
-@custom-variant short (@media (max-height: 500px));
-
 @layer base {
     html {
         /* Keeps anchor targets clear of the sticky header. */
@@ -184,66 +181,6 @@
 
     .no-scrollbar::-webkit-scrollbar {
         display: none;
-    }
-
-    /* Birthday popup */
-    .birthday-backdrop {
-        background:
-            radial-gradient(
-                circle at 12% 88%,
-                #fde04759 0 3%,
-                transparent 3.5%
-            ),
-            radial-gradient(
-                circle at 34% 58%,
-                #ffffff26 0 4%,
-                transparent 4.5%
-            ),
-            radial-gradient(
-                circle at 92% 14%,
-                #ffffff1f 0 6%,
-                transparent 6.5%
-            ),
-            radial-gradient(
-                circle at 46% 12%,
-                #fde04733 0 3%,
-                transparent 3.5%
-            ),
-            radial-gradient(
-                circle at 68% 42%,
-                #ffd98a 0,
-                #f0607c 32%,
-                var(--color-brand-700) 62%,
-                var(--color-brand-900) 100%
-            );
-    }
-
-    .birthday-confetti {
-        @apply absolute -top-4 h-3 w-1.5 rounded-xs;
-        animation: birthday-fall 3s linear infinite backwards;
-    }
-
-    .birthday-timer {
-        transform-origin: left;
-        animation: birthday-timer 5s linear forwards;
-    }
-
-    @keyframes birthday-fall {
-        to {
-            transform: translateY(28rem) rotate(720deg);
-        }
-    }
-
-    @keyframes birthday-timer {
-        to {
-            transform: scaleX(0);
-        }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .birthday-confetti {
-            display: none;
-        }
     }
 
     /* Misc */
